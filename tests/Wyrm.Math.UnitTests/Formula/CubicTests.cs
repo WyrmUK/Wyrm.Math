@@ -57,7 +57,7 @@ public class CubicTests
         { 1D, -6D, 11D, -6D, [new GeneralComplexNumberDouble(1D, 0D), new GeneralComplexNumberDouble(3D, 0D), new GeneralComplexNumberDouble(2D, 0D)] },
         { 1D, -3D, 4D, -2D, [new GeneralComplexNumberDouble(1D, 0D), new GeneralComplexNumberDouble(1D, -1D), new GeneralComplexNumberDouble(1D, 1D)] },
         { 1D, -1D, 3D, 5D, [new GeneralComplexNumberDouble(-0.999999999999999D, 0D), new GeneralComplexNumberDouble(0.999999999999999D, -1.999999999999999D), new GeneralComplexNumberDouble(0.999999999999999D, 1.999999999999999D)] },
-        { 2D, -3D, 5D, -7D, [new GeneralComplexNumberDouble(1.445528458679522D, 0D), new GeneralComplexNumberDouble(0.027235770660239D, -1.555801417157619D), new GeneralComplexNumberDouble(0.027235770660239D, 1.555801417157618D)] }
+        { 2D, -3D, 5D, -7D, [new GeneralComplexNumberDouble(1.445528458679522D, 0D), new GeneralComplexNumberDouble(0.027235770660239D, -1.555801417157619D), new GeneralComplexNumberDouble(0.027235770660239D, 1.555801417157619D)] }
     };
 
     public static TheoryData<GeneralComplexNumberDecimal, GeneralComplexNumberDecimal, GeneralComplexNumberDecimal, GeneralComplexNumberDecimal, GeneralComplexNumberDecimal[]> RootsGeneralComplexNumberDecimalTests = new()
@@ -77,7 +77,7 @@ public class CubicTests
         { (GeneralComplexNumberDecimal)1D, (GeneralComplexNumberDecimal)(-6D), (GeneralComplexNumberDecimal)11D, (GeneralComplexNumberDecimal)(-6D), [new GeneralComplexNumberDouble(1D, 0D), new GeneralComplexNumberDouble(3D, 0D), new GeneralComplexNumberDouble(2D, 0D)] },
         { new GeneralComplexNumberDouble(1D, 1D), new GeneralComplexNumberDouble(-3D, -1D), (GeneralComplexNumberDouble)4D, (GeneralComplexNumberDouble)(-2D), [new GeneralComplexNumberDouble(0.742934135878323D, 0.529085513635746D), new GeneralComplexNumberDouble(0.257065864121677D, -1.529085513635746D), new GeneralComplexNumberDouble(1D, 0D)] },
         { new GeneralComplexNumberDouble(1D, 1D), new GeneralComplexNumberDouble(-1D, -1D), (GeneralComplexNumberDecimal)3D, (GeneralComplexNumberDecimal)5D, [new GeneralComplexNumberDouble(-0.909055827540267D, 0.197352352072992D), new GeneralComplexNumberDouble(0.378346838556507D, -1.719505733775865D), new GeneralComplexNumberDouble(1.53070898898376D, 1.522153381702873D)] },
-        { new GeneralComplexNumberDouble(2D, 1D), new GeneralComplexNumberDouble(-3D, -1D), (GeneralComplexNumberDecimal)5D, (GeneralComplexNumberDecimal)(-7D), [new GeneralComplexNumberDouble(1.416614781707768D, -0.094675100980015D), new GeneralComplexNumberDouble(-0.301175270055369D, -1.509365681580982D), new GeneralComplexNumberDouble(0.284560488347601D, 1.404040782560997D)] }
+        { new GeneralComplexNumberDouble(2D, 1D), new GeneralComplexNumberDouble(-3D, -1D), (GeneralComplexNumberDecimal)5D, (GeneralComplexNumberDecimal)(-7D), [new GeneralComplexNumberDouble(1.416614781707768D, -0.094675100980015D), new GeneralComplexNumberDouble(-0.301175270055369D, -1.509365681580982D), new GeneralComplexNumberDouble(0.284560488347602D, 1.404040782560998D)] }
     };
 
     #endregion

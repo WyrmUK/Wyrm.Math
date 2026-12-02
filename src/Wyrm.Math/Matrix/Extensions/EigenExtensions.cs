@@ -23,6 +23,7 @@ internal static class EigenExtensions
         {
             0 => [],
             1 => [new EigenValueVectorPair<T2, T3>(eigenvalues.First(), funcs.ComplexMatrix(new GeneralMatrix<T2>([[funcs.Cast(funcs.One())]]))) ],
+            2 => matrix.SimpleCayleyHamiltonVectors(eigenvalues.ElementAt(0), eigenvalues.ElementAt(1), funcs),
             _ => matrix.CayleyHamiltonVectors(eigenvalues, funcs)
         };
     }
@@ -110,32 +111,195 @@ internal static class EigenExtensions
             .Aggregate(funcs.Add);
     }
 
+    private static List<EigenValueVectorPair<T2, T3>> SimpleCayleyHamiltonVectors<T1, T2, T3>(this GeneralMatrix<T1> matrix, T2 eigenvalue0, T2 eigenvalue1, ITypeFunctions<T1, T2, T3> funcs) where T1 : struct where T2 : struct where T3 : struct =>
+        [
+            new EigenValueVectorPair<T2, T3>(eigenvalue0, matrix.SimpleCayleyHamiltonVector(eigenvalue1, funcs)),
+            new EigenValueVectorPair<T2, T3>(eigenvalue1, matrix.SimpleCayleyHamiltonVector(eigenvalue0, funcs))
+        ];
+
+    private static T3 SimpleCayleyHamiltonVector<T1, T2, T3>(this GeneralMatrix<T1> matrix, T2 eigenvalue, ITypeFunctions<T1, T2, T3> funcs) where T1 : struct where T2 : struct where T3 : struct
+    {
+        var matrixProduct = CayleyHamiltonTerm(matrix, eigenvalue, funcs);
+        return funcs.ComplexMatrix(matrixProduct.FirstNonZeroColumn(funcs).Normalise(funcs));
+    }
+
+    /*
+    static double[,] Identity(int n)
+    {
+        double[,] I = new double[n, n];
+        for (int i = 0; i < n; i++) I[i, i] = 1;
+        return I;
+    }
+
+    static double[,] Subtract(double[,] A, double[,] B)
+    {
+        int n = A.GetLength(0);
+        double[,] R = new double[n, n];
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                R[i, j] = A[i, j] - B[i, j];
+        return R;
+    }
+
+    static double[,] Scale(double[,] A, double s)
+    {
+        int n = A.GetLength(0);
+        double[,] R = new double[n, n];
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                R[i, j] = A[i, j] * s;
+        return R;
+    }
+
+    static double[,] Multiply(double[,] A, double[,] B)
+    {
+        int n = A.GetLength(0);
+        double[,] R = new double[n, n];
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+            {
+                double sum = 0;
+                for (int k = 0; k < n; k++)
+                    sum += A[i, k] * B[k, j];
+                R[i, j] = sum;
+            }
+        return R;
+    }
+
+    static double[] MultiplyVec(double[,] A, double[] v)
+    {
+        int n = A.GetLength(0);
+        double[] r = new double[n];
+        for (int i = 0; i < n; i++)
+        {
+            double sum = 0;
+            for (int j = 0; j < n; j++)
+                sum += A[i, j] * v[j];
+            r[i] = sum;
+        }
+        return r;
+    }
+    */
+
+    /*
+    static void Main()
+    {
+        double[,] A = {
+            { 1, 2, 3 },
+            { 2, 4, 5 },
+            { 3, 5, 6 }
+        };
+
+        double[] eigenvalues = { 11.3448, -0.515729, 0.170915 };
+
+        Console.WriteLine("Eigenvectors via Cayley–Hamilton projection:");
+        foreach (var lambda in eigenvalues)
+        {
+            var v = FindEigenvector(A, eigenvalues, lambda);
+            Console.Write($"λ = {lambda}: ");
+            foreach (var x in v) Console.Write($"{x:F4} ");
+            Console.WriteLine();
+        }
+    }
+    */
     private static List<EigenValueVectorPair<T2, T3>> CayleyHamiltonVectors<T1, T2, T3>(this GeneralMatrix<T1> matrix, ICollection<T2> eigenvalues, ITypeFunctions<T1, T2, T3> funcs) where T1 : struct where T2 : struct where T3 : struct
     {
         var eigenValueVectors = new List<EigenValueVectorPair<T2, T3>>();
         for (var index = 0; index < eigenvalues.Count; ++index)
         {
-            GeneralMatrix<T2>? matrixProduct = null;
-            for (var val = 0; val < eigenvalues.Count; ++val)
-            {
-                if (val == index) continue;
-
-                if (matrixProduct.HasValue)
-                {
-                    funcs.Mul(matrixProduct.Value, CayleyHamiltonTerm(matrix, eigenvalues.ElementAt(val), funcs));
-                }
-                else
-                {
-                    matrixProduct = CayleyHamiltonTerm(matrix, eigenvalues.ElementAt(val), funcs);
-                }
-            }
-            eigenValueVectors.Add(new EigenValueVectorPair<T2, T3>(eigenvalues.ElementAt(index), funcs.ComplexMatrix(matrixProduct!.Value.FirstNonZeroColumn(funcs).Normalise(funcs))));
+            var eigenvalue = eigenvalues.ElementAt(index);
+            var eigenvector = matrix.CayleyHamiltonVector(eigenvalues, eigenvalue, funcs);
+            eigenValueVectors.Add(new EigenValueVectorPair<T2, T3>(eigenvalues.ElementAt(index), funcs.ComplexMatrix(eigenvector.Normalise(funcs))));
         }
         return eigenValueVectors;
     }
 
+    /*
+    static double[] FindEigenvector(double[,] A, double[] eigenvalues, double lambda)
+    {
+        int n = A.GetLength(0);
+        double[,] P = Identity(n);
+
+        for (int j = 0; j < eigenvalues.Length; j++)
+        {
+            if (Math.Abs(eigenvalues[j] - lambda) < 1e-12) continue;
+            double[,] term = Subtract(A, Scale(Identity(n), eigenvalues[j]));
+            double denom = lambda - eigenvalues[j];
+            term = Scale(term, 1.0 / denom);
+            P = Multiply(P, term);
+        }
+
+        // Apply projection to a random vector
+        double[] v = new double[n];
+        Random rnd = new Random();
+        for (int i = 0; i < n; i++) v[i] = rnd.NextDouble();
+
+        v = MultiplyVec(P, v);
+        return Normalize(v);
+    }
+    */
+    private static GeneralMatrix<T2> CayleyHamiltonVector<T1, T2>(this GeneralMatrix<T1> matrix, ICollection<T2> eigenvalues, T2 eigenvalue, ITypeFunctions<T1, T2> funcs) where T1 : struct where T2 : struct
+    {
+        var projection = funcs.CopyAs(matrix.IdentityMatrix(funcs));
+
+        for (var j = 0; j < eigenvalues.Count; ++j)
+        {
+            var termEigenvalue = eigenvalues.ElementAt(j);
+            var factor = funcs.Sub(eigenvalue, termEigenvalue);
+            if (funcs.InTolerance(factor)) continue;
+
+            var term = matrix.CayleyHamiltonTerm(termEigenvalue, funcs);
+            term = funcs.Div(term, factor);
+            projection = funcs.Mul(projection, term);
+        }
+
+        var vector = projection.ApplyProjection(funcs);
+        return vector.NormaliseVector(funcs);
+    }
+
     private static GeneralMatrix<T2> CayleyHamiltonTerm<T1, T2>(this GeneralMatrix<T1> matrix, T2 eigenvalue, ITypeFunctions<T1, T2> funcs) where T1 : struct where T2 : struct =>
         funcs.Sub(matrix, funcs.Mul(eigenvalue, matrix.IdentityMatrix(funcs)));
+
+    private static GeneralMatrix<T2> ApplyProjection<T1, T2>(this GeneralMatrix<T2> projection, ITypeFunctions<T1, T2> funcs) where T1 : struct where T2 : struct
+    {
+        var vector = new GeneralMatrix<T2>(1, projection.Columns);
+
+        for (int row = 0; row < projection.Columns; ++row)
+        {
+            var e = new GeneralMatrix<T2>(1, projection.Columns);
+            e[0, row] = funcs.Cast(funcs.One());
+
+            var newProjection = funcs.Mul(projection, e);
+            vector = funcs.Add(vector, newProjection);
+        }
+        return vector;
+    }
+
+    /*
+    static double[] NormaliseVector(double[] v)
+    {
+        double norm = 0;
+        foreach (var x in v) norm += x * x;
+        norm = Math.Sqrt(norm);
+        if (norm > 1e-12)
+            for (int i = 0; i < v.Length; i++) v[i] /= norm;
+        return v;
+    }
+    */
+    private static GeneralMatrix<T2> NormaliseVector<T1, T2>(this GeneralMatrix<T2> vector, ITypeFunctions<T1, T2> funcs) where T1 : struct where T2 : struct
+    {
+        var normal = funcs.Zero();
+        foreach (var val in vector.Values)
+        {
+            normal = funcs.Add(normal, funcs.Mul(val, val));
+        }
+        normal = funcs.Sqrt(normal);
+        if (funcs.AboveTolerance(normal))
+        {
+            vector = funcs.Div(vector, normal);
+        }
+        return vector;
+    }
 
     private static GeneralMatrix<T2> FirstNonZeroColumn<T1, T2>(this GeneralMatrix<T2> matrix, ITypeFunctions<T1, T2> funcs) where T1 : struct where T2 : struct
     {

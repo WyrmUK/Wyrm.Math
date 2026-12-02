@@ -29,7 +29,6 @@ internal class GeneralComplexNumberDecimalFunctions : CommonComplexDecimalFuncti
     public bool Eq1(GeneralComplexNumberDecimal v) => v == OneValue;
     public bool Ne1(GeneralComplexNumberDecimal v) => v != OneValue;
     public GeneralComplexNumberDecimal Add(GeneralComplexNumberDecimal v1, GeneralComplexNumberDecimal v2, GeneralComplexNumberDecimal v3) => v1 + v2 + v3;
-    public GeneralComplexNumberDecimal Sub(GeneralComplexNumberDecimal v1, GeneralComplexNumberDecimal v2) => v1 - v2;
     public GeneralComplexNumberDecimal Mul(GeneralComplexNumberDecimal v1, GeneralComplexNumberDecimal v2, GeneralComplexNumberDecimal v3) => v1 * v2 * v3;
     public GeneralComplexNumberDecimal Mul(GeneralComplexNumberDecimal v1, GeneralComplexNumberDecimal v2, GeneralComplexNumberDecimal v3, GeneralComplexNumberDecimal v4) => v1 * v2 * v3 * v4;
     public GeneralComplexNumberDecimal Mod(GeneralComplexNumberDecimal v1, GeneralComplexNumberDecimal v2) => (GeneralComplexNumberDecimal)(v1.Real % v2.Real);

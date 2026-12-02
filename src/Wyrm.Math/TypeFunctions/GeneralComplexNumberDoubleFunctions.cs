@@ -29,7 +29,6 @@ internal class GeneralComplexNumberDoubleFunctions : CommonComplexDoubleFunction
     public bool Eq1(GeneralComplexNumberDouble v) => v == OneValue;
     public bool Ne1(GeneralComplexNumberDouble v) => v != OneValue;
     public GeneralComplexNumberDouble Add(GeneralComplexNumberDouble v1, GeneralComplexNumberDouble v2, GeneralComplexNumberDouble v3) => v1 + v2 + v3;
-    public GeneralComplexNumberDouble Sub(GeneralComplexNumberDouble v1, GeneralComplexNumberDouble v2) => v1 - v2;
     public GeneralComplexNumberDouble Mul(GeneralComplexNumberDouble v1, GeneralComplexNumberDouble v2, GeneralComplexNumberDouble v3) => v1 * v2 * v3;
     public GeneralComplexNumberDouble Mul(GeneralComplexNumberDouble v1, GeneralComplexNumberDouble v2, GeneralComplexNumberDouble v3, GeneralComplexNumberDouble v4) => v1 * v2 * v3 * v4;
     public GeneralComplexNumberDouble Mod(GeneralComplexNumberDouble v1, GeneralComplexNumberDouble v2) => (GeneralComplexNumberDouble)(v1.Real % v2.Real);
