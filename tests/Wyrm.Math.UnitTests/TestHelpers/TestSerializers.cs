@@ -9,5 +9,5 @@ using Xunit.Sdk;
 [assembly: RegisterXunitSerializer(typeof(EnumerableEnumerableDoubleDataSerialiser), typeof(IEnumerable<IEnumerable<double>>))]
 [assembly: RegisterXunitSerializer(typeof(EnumerableEnumerableComplexDecimalDataSerialiser), typeof(IEnumerable<IEnumerable<GeneralComplexNumberDecimal>>))]
 [assembly: RegisterXunitSerializer(typeof(EnumerableEnumerableComplexDoubleDataSerialiser), typeof(IEnumerable<IEnumerable<GeneralComplexNumberDouble>>))]
-[assembly: RegisterXunitSerializer(typeof(EnumerableEigenValueVectorPairDecimalSerialiser), typeof(IEnumerable<EigenValueVectorPair<GeneralComplexNumberDecimal, ComplexMatrixDecimal>>))]
-[assembly: RegisterXunitSerializer(typeof(EnumerableEigenValueVectorPairDoubleSerialiser), typeof(IEnumerable<EigenValueVectorPair<GeneralComplexNumberDouble, ComplexMatrixDouble>>))]
+[assembly: RegisterXunitSerializer(typeof(EnumerableEigenPairDecimalSerialiser), typeof(IEnumerable<EigenPair<GeneralComplexNumberDecimal, ComplexMatrixDecimal>>))]
+[assembly: RegisterXunitSerializer(typeof(EnumerableEigenPairDoubleSerialiser), typeof(IEnumerable<EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>>))]

@@ -6,7 +6,7 @@ namespace Wyrm.Math.Matrix.Extensions;
 
 internal static class EigenExtensions
 {
-    public static ICollection<EigenValueVectorPair<T2, T3>> Eigenvectors<T1, T2, T3>(this GeneralMatrix<T1> matrix, ITypeFunctions<T1, T2, T3> funcs) where T1 : struct where T2 : struct where T3 : struct
+    public static ICollection<EigenPair<T2, T3>> Eigenvectors<T1, T2, T3>(this GeneralMatrix<T1> matrix, ITypeFunctions<T1, T2, T3> funcs) where T1 : struct where T2 : struct where T3 : struct
     {
         if (!matrix.IsSquare()) throw new ArgumentException("Matrix isn't square.");
 
@@ -22,9 +22,10 @@ internal static class EigenExtensions
         return matrix.Rows switch
         {
             0 => [],
-            1 => [new EigenValueVectorPair<T2, T3>(eigenvalues.First(), funcs.ComplexMatrix(new GeneralMatrix<T2>([[funcs.Cast(funcs.One())]]))) ],
+            1 => [new EigenPair<T2, T3>(eigenvalues.First(), funcs.ComplexMatrix(new GeneralMatrix<T2>([[funcs.Cast(funcs.One())]]))) ],
             2 => matrix.SimpleCayleyHamiltonVectors(eigenvalues.ElementAt(0), eigenvalues.ElementAt(1), funcs),
-            _ => matrix.CayleyHamiltonVectors(eigenvalues, funcs)
+            3 => matrix.TrebleCayleyHamiltonVectors(eigenvalues.ElementAt(0), eigenvalues.ElementAt(1), eigenvalues.ElementAt(2), funcs),
+            _ => matrix.GeneralCayleyHamiltonVectors(eigenvalues, funcs)
         };
     }
 
@@ -111,16 +112,59 @@ internal static class EigenExtensions
             .Aggregate(funcs.Add);
     }
 
-    private static List<EigenValueVectorPair<T2, T3>> SimpleCayleyHamiltonVectors<T1, T2, T3>(this GeneralMatrix<T1> matrix, T2 eigenvalue0, T2 eigenvalue1, ITypeFunctions<T1, T2, T3> funcs) where T1 : struct where T2 : struct where T3 : struct =>
+    private static List<EigenPair<T2, T3>> SimpleCayleyHamiltonVectors<T1, T2, T3>(this GeneralMatrix<T1> matrix, T2 eigenvalue0, T2 eigenvalue1, ITypeFunctions<T1, T2, T3> funcs) where T1 : struct where T2 : struct where T3 : struct =>
         [
-            new EigenValueVectorPair<T2, T3>(eigenvalue0, matrix.SimpleCayleyHamiltonVector(eigenvalue1, funcs)),
-            new EigenValueVectorPair<T2, T3>(eigenvalue1, matrix.SimpleCayleyHamiltonVector(eigenvalue0, funcs))
+            new EigenPair<T2, T3>(eigenvalue0, matrix.SimpleCayleyHamiltonVector(eigenvalue1, funcs)),
+            new EigenPair<T2, T3>(eigenvalue1, matrix.SimpleCayleyHamiltonVector(eigenvalue0, funcs))
         ];
 
     private static T3 SimpleCayleyHamiltonVector<T1, T2, T3>(this GeneralMatrix<T1> matrix, T2 eigenvalue, ITypeFunctions<T1, T2, T3> funcs) where T1 : struct where T2 : struct where T3 : struct
     {
-        var matrixProduct = CayleyHamiltonTerm(matrix, eigenvalue, funcs);
-        return funcs.ComplexMatrix(matrixProduct.FirstNonZeroColumn(funcs).Normalise(funcs));
+        var term = CayleyHamiltonTerm(matrix, eigenvalue, funcs);
+        return funcs.ComplexMatrix(term.FirstNonZeroColumn(funcs).Normalise(funcs));
+    }
+
+    private static List<EigenPair<T2, T3>> TrebleCayleyHamiltonVectors<T1, T2, T3>(this GeneralMatrix<T1> matrix, T2 eigenvalue0, T2 eigenvalue1, T2 eigenvalue2, ITypeFunctions<T1, T2, T3> funcs) where T1 : struct where T2 : struct where T3 : struct =>
+        [
+            new EigenPair<T2, T3>(eigenvalue0, matrix.TrebleCayleyHamiltonVector(eigenvalue1, eigenvalue2, funcs)),
+            new EigenPair<T2, T3>(eigenvalue1, matrix.TrebleCayleyHamiltonVector(eigenvalue0, eigenvalue2, funcs)),
+            new EigenPair<T2, T3>(eigenvalue2, matrix.TrebleCayleyHamiltonVector(eigenvalue0, eigenvalue1, funcs))
+        ];
+
+    private static T3 TrebleCayleyHamiltonVector<T1, T2, T3>(this GeneralMatrix<T1> matrix, T2 eigenvalue0, T2 eigenvalue1, ITypeFunctions<T1, T2, T3> funcs) where T1 : struct where T2 : struct where T3 : struct
+    {
+        var term1 = CayleyHamiltonTerm(matrix, eigenvalue0, funcs);
+        var term2 = CayleyHamiltonTerm(matrix, eigenvalue1, funcs);
+        var term = funcs.Mul(term1, term2);
+
+        return funcs.ComplexMatrix(term.FirstNonZeroColumn(funcs).Normalise(funcs));
+    }
+
+    private static List<EigenPair<T2, T3>> GeneralCayleyHamiltonVectors<T1, T2, T3>(this GeneralMatrix<T1> matrix, ICollection<T2> eigenvalues, ITypeFunctions<T1, T2, T3> funcs) where T1 : struct where T2 : struct where T3 : struct
+    {
+        var eigenPairs = new List<EigenPair<T2, T3>>();
+        for (var index = 0; index < eigenvalues.Count; ++index)
+        {
+            var eigenvalue = eigenvalues.ElementAt(index);
+            var altEigenvalues = new List<T2>();
+            for (var alt = 0; alt < eigenvalues.Count; ++alt)
+            {
+                if (alt == index) continue;
+                altEigenvalues.Add(eigenvalues.ElementAt(alt));
+            }
+            eigenPairs.Add(new EigenPair<T2, T3>(eigenvalue, matrix.GeneralCayleyHamiltonVector(altEigenvalues, funcs)));
+        }
+        return eigenPairs;
+    }
+
+    private static T3 GeneralCayleyHamiltonVector<T1, T2, T3>(this GeneralMatrix<T1> matrix, IList<T2> eigenvalues, ITypeFunctions<T1, T2, T3> funcs) where T1 : struct where T2 : struct where T3 : struct
+    {
+        var term = CayleyHamiltonTerm(matrix, eigenvalues[0], funcs);
+        for (var index = 1; index < eigenvalues.Count; ++index)
+        {
+            term = funcs.Mul(term, CayleyHamiltonTerm(matrix, eigenvalues[index], funcs));
+        }
+        return funcs.ComplexMatrix(term.FirstNonZeroColumn(funcs).Normalise(funcs));
     }
 
     /*
@@ -202,14 +246,14 @@ internal static class EigenExtensions
         }
     }
     */
-    private static List<EigenValueVectorPair<T2, T3>> CayleyHamiltonVectors<T1, T2, T3>(this GeneralMatrix<T1> matrix, ICollection<T2> eigenvalues, ITypeFunctions<T1, T2, T3> funcs) where T1 : struct where T2 : struct where T3 : struct
+    private static List<EigenPair<T2, T3>> CayleyHamiltonVectors<T1, T2, T3>(this GeneralMatrix<T1> matrix, ICollection<T2> eigenvalues, ITypeFunctions<T1, T2, T3> funcs) where T1 : struct where T2 : struct where T3 : struct
     {
-        var eigenValueVectors = new List<EigenValueVectorPair<T2, T3>>();
+        var eigenValueVectors = new List<EigenPair<T2, T3>>();
         for (var index = 0; index < eigenvalues.Count; ++index)
         {
             var eigenvalue = eigenvalues.ElementAt(index);
             var eigenvector = matrix.CayleyHamiltonVector(eigenvalues, eigenvalue, funcs);
-            eigenValueVectors.Add(new EigenValueVectorPair<T2, T3>(eigenvalues.ElementAt(index), funcs.ComplexMatrix(eigenvector.Normalise(funcs))));
+            eigenValueVectors.Add(new EigenPair<T2, T3>(eigenvalues.ElementAt(index), funcs.ComplexMatrix(eigenvector.Normalise(funcs))));
         }
         return eigenValueVectors;
     }

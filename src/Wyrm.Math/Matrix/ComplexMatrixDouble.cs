@@ -356,8 +356,8 @@ public readonly struct ComplexMatrixDouble :
     /// <summary>
     /// Gets the eigenvalues each with a matching eigenvector.
     /// </summary>
-    /// <returns>An <see cref="ICollection{T}"/> of <see cref="EigenValueVectorPair{T1, T2}"/>s.</returns>
-    public ICollection<EigenValueVectorPair<GeneralComplexNumberDouble, ComplexMatrixDouble>> EigenValuesAndVectors() =>
+    /// <returns>An <see cref="ICollection{T}"/> of <see cref="EigenPair{T1, T2}"/>s.</returns>
+    public ICollection<EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>> EigenValuesAndVectors() =>
         Matrix.Eigenvectors(GeneralComplexNumberDoubleFunctions.TypeFunctions);
 
     #endregion
