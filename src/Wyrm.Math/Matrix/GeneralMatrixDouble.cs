@@ -314,20 +314,20 @@ public readonly struct GeneralMatrixDouble :
     /// </summary>
     /// <returns>An <see cref="ICollection{T}"/> of eigenvalues.</returns>
     public ICollection<GeneralComplexNumberDouble> Eigenvalues() =>
-        [.. EigenValuesAndVectors().Select(x => x.Value)];
+        [.. EigenPairs().Select(x => x.Value)];
 
     /// <summary>
     /// Gets the eigenvectors for the matrix (one per eigenvalue).
     /// </summary>
     /// <returns>An <see cref="ICollection{T}"/> of <see cref="ComplexMatrixDouble"/> eigenvectors.</returns>
     public ICollection<ComplexMatrixDouble> Eigenvectors() =>
-        [.. EigenValuesAndVectors().Select(x => x.Matrix)];
+        [.. EigenPairs().Select(x => x.Matrix)];
 
     /// <summary>
     /// Gets the eigenvalues each with a matching eigenvector.
     /// </summary>
     /// <returns>An <see cref="ICollection{T}"/> of <see cref="EigenPair{T1, T2}"/>s.</returns>
-    public ICollection<EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>> EigenValuesAndVectors() =>
+    public ICollection<EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>> EigenPairs() =>
         Matrix.Eigenvectors(DoubleFunctions.TypeFunctions);
 
     #endregion
