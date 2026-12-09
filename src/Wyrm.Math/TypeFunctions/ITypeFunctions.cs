@@ -32,6 +32,7 @@ internal interface IComplexTypeFunctions<T2> where T2 : struct
     T2 Zero();
     T2 Epsilon();
     bool Eqz(T2 v);
+    bool EqzTol(T2 v);
     bool Ltz(T2 v);
     T2 Neg(T2 v);
     T2 Add(T2 v1, T2 v2);

@@ -136,22 +136,28 @@ internal static class EigenExtensions
         {
             term = funcs.Mul(term, CayleyHamiltonTerm(matrix, eigenvalues[index], funcs));
         }
-        return funcs.ComplexMatrix(term.FirstNonZeroColumn(nonZeroRow, funcs).Normalise(funcs).NormaliseNegatives(funcs));
+        return funcs.ComplexMatrix(term.FirstNonZeroColumn(() => (Enumerable.Range(0, matrix.Rows).Any(r => Enumerable.Range(0, matrix.Columns).All(c => funcs.Nez(matrix[c, r]))), nonZeroRow), funcs).NormaliseVector(funcs).NormaliseNegatives(funcs));
     }
 
     private static GeneralMatrix<T2> CayleyHamiltonTerm<T1, T2>(this GeneralMatrix<T1> matrix, T2 eigenvalue, ITypeFunctions<T1, T2> funcs) where T1 : struct where T2 : struct =>
         funcs.Sub(matrix, funcs.Mul(eigenvalue, matrix.IdentityMatrix(funcs)));
 
-    private static GeneralMatrix<T2> FirstNonZeroColumn<T1, T2>(this GeneralMatrix<T2> matrix, int nonZeroRow, ITypeFunctions<T1, T2> funcs) where T1 : struct where T2 : struct
+    private static GeneralMatrix<T2> FirstNonZeroColumn<T1, T2>(this GeneralMatrix<T2> matrix, Func<(bool NonZero, int NonZeroRow)> zeroFunc, ITypeFunctions<T1, T2> funcs) where T1 : struct where T2 : struct
     {
         for (var col = 0; col < matrix.Columns; ++col)
         {
             var column = matrix.Column(col);
-            if (column.Values.All(funcs.Eqz)) continue;
+            if (column.Values.All(funcs.EqzTol)) continue; // Fudge: If all columns are very small then treat as zeros.
 
             return column;
         }
-        var zeroColumn = matrix.Column(0);
+        var (nonZero, nonZeroRow) = zeroFunc();
+        var zeroColumn = new GeneralMatrix<T2>(1, matrix.Rows);
+        if (nonZero)
+        {
+            zeroColumn[0, 0] = funcs.Cast(funcs.NegOne());
+            ++nonZeroRow;
+        }
         zeroColumn[0, nonZeroRow] = funcs.Cast(funcs.One());
         return zeroColumn;
     }
@@ -164,7 +170,7 @@ internal static class EigenExtensions
         return new GeneralMatrix<T2>(1, values);
     }
 
-    private static GeneralMatrix<T2> Normalise<T1, T2>(this GeneralMatrix<T2> matrix, ITypeFunctions<T1, T2> funcs) where T1 : struct where T2 : struct
+    private static GeneralMatrix<T2> NormaliseVector<T1, T2>(this GeneralMatrix<T2> matrix, ITypeFunctions<T1, T2> funcs) where T1 : struct where T2 : struct
     {
         if (matrix.Values.All(funcs.IsInteger))
         {
@@ -175,16 +181,21 @@ internal static class EigenExtensions
             {
                 intDivisor = funcs.Neg(intDivisor);
             }
+
             var normalised = funcs.Div(matrix, intDivisor);
             return funcs.Eq1(intDivisor)
                 ? matrix
                 : funcs.Div(matrix, intDivisor);
         }
 
-        var divisor = matrix.Values[matrix.Rows - 1];
-        return funcs.Eqz(divisor)
-            ? matrix
-            : funcs.Div(matrix, divisor);
+        for (var row = matrix.Rows - 1; row >= 0; --row)
+        {
+            var divisor = matrix.Values[row];
+            if (funcs.Eqz(divisor)) continue;
+
+            return funcs.Div(matrix, divisor);
+        }
+        return matrix;
     }
 
     private static T1 LargestDivisor<T1, T2>(this GeneralMatrix<T2> matrix, ITypeFunctions<T1, T2> funcs) where T1 : struct where T2 : struct

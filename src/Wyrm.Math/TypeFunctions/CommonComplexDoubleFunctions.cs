@@ -13,6 +13,7 @@ internal class CommonComplexDoubleFunctions : IComplexTypeFunctions<GeneralCompl
     public GeneralComplexNumberDouble Zero() => ZeroValue;
     public GeneralComplexNumberDouble Epsilon() => EpsilonValue;
     public bool Eqz(GeneralComplexNumberDouble v) => v == ZeroValue;
+    public bool EqzTol(GeneralComplexNumberDouble v) => v.Round(14) == ZeroValue;
     public bool Ltz(GeneralComplexNumberDouble v) => v.Real < ZeroValue.Real;
     public GeneralComplexNumberDouble Neg(GeneralComplexNumberDouble v) => -v;
     public GeneralComplexNumberDouble Add(GeneralComplexNumberDouble v1, GeneralComplexNumberDouble v2) => v1 + v2;

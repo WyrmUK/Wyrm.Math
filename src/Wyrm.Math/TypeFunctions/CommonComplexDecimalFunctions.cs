@@ -13,6 +13,7 @@ internal class CommonComplexDecimalFunctions : IComplexTypeFunctions<GeneralComp
     public GeneralComplexNumberDecimal Zero() => ZeroValue;
     public GeneralComplexNumberDecimal Epsilon() => EpsilonValue;
     public bool Eqz(GeneralComplexNumberDecimal v) => v == ZeroValue;
+    public bool EqzTol(GeneralComplexNumberDecimal v) => v.Round(15) == ZeroValue;
     public bool Ltz(GeneralComplexNumberDecimal v) => v.Real < ZeroValue.Real;
     public GeneralComplexNumberDecimal Neg(GeneralComplexNumberDecimal v) => -v;
     public GeneralComplexNumberDecimal Add(GeneralComplexNumberDecimal v1, GeneralComplexNumberDecimal v2) => v1 + v2;

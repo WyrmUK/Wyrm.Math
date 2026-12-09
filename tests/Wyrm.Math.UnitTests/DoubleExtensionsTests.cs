@@ -383,6 +383,7 @@ public class DoubleExtensionsTests
 
     public static readonly TheoryData<double, GeneralComplexNumberDouble> DoubleCbrtiValues = new()
     {
+        { 0, new GeneralComplexNumberDouble(0.0, 0.0) },
         { -1, new GeneralComplexNumberDouble(0.5000000000000001, 0.8660254037844385) },
         { -8, new GeneralComplexNumberDouble(0.9999999999999999, 1.732050807568877) },
         { -123, new GeneralComplexNumberDouble(2.4865949166342958, 4.306908733453094) }

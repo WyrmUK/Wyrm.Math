@@ -1095,6 +1095,7 @@ public class GeneralComplexNumberDecimalTests
 
     public static readonly TheoryData<GeneralComplexNumberDecimal, GeneralComplexNumberDecimal> TestComplexCbrtTheoryData = new()
     {
+        { new GeneralComplexNumberDecimal(TestValue0_0, TestValue0_0), new GeneralComplexNumberDecimal(0.0M, 0.0M) },
         { new GeneralComplexNumberDecimal(TestValue1_1, TestValue0_0), new GeneralComplexNumberDecimal(1.0322801154563671592135852249M, 0.0M) },
         { new GeneralComplexNumberDecimal(TestValue0_0, TestValue2_2), new GeneralComplexNumberDecimal(1.1263452329180597013141657562M, 0.6502957234256934994051155751M) },
         { new GeneralComplexNumberDecimal(TestValue1_1, TestValue2_2), new GeneralComplexNumberDecimal(1.2589858696615772964532950315M, 0.4869381619756998088861177134M) },

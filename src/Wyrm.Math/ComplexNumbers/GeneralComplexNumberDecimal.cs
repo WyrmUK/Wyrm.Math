@@ -652,6 +652,7 @@ public readonly struct GeneralComplexNumberDecimal :
     /// <returns>The complex cube root.</returns>
     public GeneralComplexNumberDecimal Cbrt()
     {
+        if (Real == 0.0M && Imaginary == 0.0M) return new GeneralComplexNumberDecimal(0.0M, 0.0M);
         return (Log() / 3.0M).Exp();
     }
 

@@ -1094,6 +1094,7 @@ public class GeneralComplexNumberDoubleTests
 
     public static readonly TheoryData<GeneralComplexNumberDouble, GeneralComplexNumberDouble> TestComplexCbrtTheoryData = new()
     {
+        { new GeneralComplexNumberDouble(TestValue0_0, TestValue0_0), new GeneralComplexNumberDouble(0.0, 0.0) },
         { new GeneralComplexNumberDouble(TestValue1_1, TestValue0_0), new GeneralComplexNumberDouble(1.0322801154563672, 0.0) },
         { new GeneralComplexNumberDouble(TestValue0_0, TestValue2_2), new GeneralComplexNumberDouble(1.12634523291806, 0.6502957234256933) },
         { new GeneralComplexNumberDouble(TestValue1_1, TestValue2_2), new GeneralComplexNumberDouble(1.2589858696615774, 0.4869381619756997) },

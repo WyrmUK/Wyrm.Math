@@ -652,6 +652,7 @@ public readonly struct GeneralComplexNumberDouble :
     /// <returns>The complex cube root.</returns>
     public GeneralComplexNumberDouble Cbrt()
     {
+        if (Real == 0.0 && Imaginary == 0.0) return new GeneralComplexNumberDouble(0.0, 0.0);
         return (Log() / 3.0).Exp();
     }
 
