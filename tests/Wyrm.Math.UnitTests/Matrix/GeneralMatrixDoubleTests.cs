@@ -546,6 +546,8 @@ public class GeneralMatrixDoubleTests
     public const double TestValue5_5 = 5.5;
     public const double TestValue6_6 = 6.6;
     public const double TestValue7_7 = 7.7;
+    public const double TestValue8 = 8.0;
+    public static readonly GeneralComplexNumberDouble TestValue8i = (GeneralComplexNumberDouble)TestValue8;
     public const double TestValue8_8 = 8.8;
     public const double TestValue20_2 = 20.2;
 
@@ -753,7 +755,7 @@ public class GeneralMatrixDoubleTests
             { 2, [TestValue4, TestValue4, TestValue0, TestValue4], [TestValue4i, TestValue4i], [new ComplexMatrixDouble([[TestValue1i], [TestValue0i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue0i]])] },
             { 2, [TestValue4, TestValue0, TestValue4, TestValue4], [TestValue4i, TestValue4i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue0i], [TestValue1i]])] },
             { 2, [TestValue0, TestValue4, TestValue4, TestValue4], [(GeneralComplexNumberDouble)(-2.47213595499958), (GeneralComplexNumberDouble)6.47213595499958], [new ComplexMatrixDouble([[(GeneralComplexNumberDouble)(-1.618033988749895)], [TestValue1i]]), new ComplexMatrixDouble([[(GeneralComplexNumberDouble)0.618033988749895], [TestValue1i]])] },
-            // TODO { 2, [TestValue4, TestValue4, TestValue4, TestValue4], [TestValue0i, TestValue0i], [new ComplexMatrixDouble([[TestValueNeg1i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue1i]])] },
+            { 2, [TestValue4, TestValue4, TestValue4, TestValue4], [TestValue8i, TestValue0i], [new ComplexMatrixDouble([[TestValue1i], [TestValue1i]]), new ComplexMatrixDouble([[TestValueNeg1i], [TestValue1i]])] },
             // TODO { 2, [TestValue1, TestValue2, TestValue0, TestValue0], [TestValue0i, TestValue1i], [new ComplexMatrixDouble([[TestValueNeg2i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue0i]])] },
             // TODO { 2, [TestValue1, TestValue0, TestValueNeg3, TestValue0], [TestValue0i, TestValue1i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValueNeg1i], [TestValue3i]])] },
             { 2, [TestValue0, TestValue2, TestValueNeg3, TestValue0], [new GeneralComplexNumberDouble(TestValue0, -2.449489742783178), new GeneralComplexNumberDouble(TestValue0, 2.449489742783178)], [new ComplexMatrixDouble([[new GeneralComplexNumberDouble(TestValue0, 0.816496580927726)], [new GeneralComplexNumberDouble(TestValue1, TestValue0)]]), new ComplexMatrixDouble([[new GeneralComplexNumberDouble(TestValue0, -0.816496580927726)], [new GeneralComplexNumberDouble(TestValue1, TestValue0)]])] },
