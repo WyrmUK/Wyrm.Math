@@ -743,7 +743,7 @@ public class GeneralMatrixDoubleTests
             { 2, [TestValue0, TestValue4, TestValue0, TestValue0], [TestValue0i, TestValue0i], [new ComplexMatrixDouble([[TestValue1i], [TestValue0i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue0i]])] },
             { 2, [TestValue0, TestValue0, TestValue4, TestValue0], [TestValue0i, TestValue0i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue0i], [TestValue1i]])] },
             { 2, [TestValue0, TestValue0, TestValue0, TestValue4], [TestValue4i, TestValue0i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue0i]])] },
-            // TODO { 2, [TestValue4, TestValue4, TestValue0, TestValue0], [TestValue0i, TestValue4i], [new ComplexMatrixDouble([[TestValueNeg1i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue4, TestValue4, TestValue0, TestValue0], [TestValue4i, TestValue0i], [new ComplexMatrixDouble([[TestValue1i], [TestValue0i]]), new ComplexMatrixDouble([[TestValueNeg1i], [TestValue1i]])] },
             // TODO { 2, [TestValue4, TestValue0, TestValue4, TestValue0], [TestValue0i, TestValue4i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue1i]])] },
             { 2, [TestValue4, TestValue0, TestValue0, TestValue4], [TestValue4i, TestValue4i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue0i]])] },
             { 2, [TestValue0, TestValue4, TestValue4, TestValue0], [TestValueNeg4i, TestValue4i], [new ComplexMatrixDouble([[TestValueNeg1i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue1i]])] },
