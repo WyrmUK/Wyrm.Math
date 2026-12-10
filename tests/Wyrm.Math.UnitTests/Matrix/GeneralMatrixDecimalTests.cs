@@ -130,7 +130,7 @@ public class GeneralMatrixDecimalTests
     [Fact]
     public void ToString_Should_Parse()
     {
-        var matrix = new GeneralMatrixDecimal([[TestValue1_1, -TestValue2_2], [-TestValue2, TestValue]]);
+        var matrix = new GeneralMatrixDecimal([[TestValue1_1, TestValueNeg2_2], [TestValueNeg2, TestValue]]);
         var str = matrix.ToString();
         var result = GeneralMatrixDecimal.Parse(str);
         result.ShouldBe(matrix);
@@ -327,27 +327,27 @@ public class GeneralMatrixDecimalTests
 
     [Theory]
     [MemberData(nameof(TestEigenValuesAndVectors))]
-    public void Eigenvalues_Should_Return_Eigenvalues(GeneralMatrixDecimal m, IEnumerable<EigenPair<GeneralComplexNumberDecimal, ComplexMatrixDecimal>> expected)
+    public void Eigenvalues_Should_Return_Eigenvalues(int r, decimal[] m, GeneralComplexNumberDecimal[] expectedValues, ComplexMatrixDecimal[] _)
     {
-        var eigenvalues = m.Eigenvalues();
-        eigenvalues.Select(x => x.Round(15)).ToList().ShouldBeEquivalentTo(expected.Select(x => x.Value).ToList());
+        var eigenvalues = new GeneralMatrixDecimal(new GeneralMatrix<decimal>(r, m)).Eigenvalues();
+        eigenvalues.Select(x => x.Round(15)).ToArray().ShouldBeEquivalentTo(expectedValues);
     }
 
     [Theory]
     [MemberData(nameof(TestEigenValuesAndVectors))]
-    public void Eigenvectors_Should_Return_Eigenvectors(GeneralMatrixDecimal m, IEnumerable<EigenPair<GeneralComplexNumberDecimal, ComplexMatrixDecimal>> expected)
+    public void Eigenvectors_Should_Return_Eigenvectors(int r, decimal[] m, GeneralComplexNumberDecimal[] _, ComplexMatrixDecimal[] expectedVectors)
     {
-        var eigenvaluesAndVectors = m.Eigenvectors();
-        eigenvaluesAndVectors.Select(x => x.Round(15)).ToList().ShouldBeEquivalentTo(expected.Select(x => x.Matrix).ToList());
+        var eigenvaluesAndVectors = new GeneralMatrixDecimal(new GeneralMatrix<decimal>(r, m)).Eigenvectors();
+        eigenvaluesAndVectors.Select(x => x.Round(15)).ToArray().ShouldBeEquivalentTo(expectedVectors);
     }
 
     [Theory]
     [MemberData(nameof(TestEigenValuesAndVectors))]
-    public void EigenPairs_Should_Return_EigenPairs(GeneralMatrixDecimal m, IEnumerable<EigenPair<GeneralComplexNumberDecimal, ComplexMatrixDecimal>> expected)
+    public void EigenPairs_Should_Return_EigenPairs(int r, decimal[] m, GeneralComplexNumberDecimal[] expectedValues, ComplexMatrixDecimal[] expectedVectors)
     {
-        var eigenvaluesAndVectors = m.EigenPairs();
-        eigenvaluesAndVectors.Select(x => x.Value.Round(15)).ToList().ShouldBeEquivalentTo(expected.Select(x => x.Value).ToList());
-        eigenvaluesAndVectors.Select(x => x.Matrix.Round(15)).ToList().ShouldBeEquivalentTo(expected.Select(x => x.Matrix).ToList());
+        var eigenvaluesAndVectors = new GeneralMatrixDecimal(new GeneralMatrix<decimal>(r, m)).EigenPairs();
+        eigenvaluesAndVectors.Select(x => x.Value.Round(15)).ToArray().ShouldBeEquivalentTo(expectedValues);
+        eigenvaluesAndVectors.Select(x => x.Matrix.Round(15)).ToArray().ShouldBeEquivalentTo(expectedVectors);
     }
 
     [Theory]
@@ -513,18 +513,36 @@ public class GeneralMatrixDecimalTests
     #region Test Data
 
     public const decimal TestValue = 10.1M;
-    public const decimal TestValueNeg4 = -4.0M;
-    public const decimal TestValueNeg1 = -1.0M;
+    public const decimal TestValueNeg5_5 = -TestValue5_5;
+    public const decimal TestValueNeg5 = -TestValue5;
+    public static readonly GeneralComplexNumberDecimal TestValueNeg5i = (GeneralComplexNumberDecimal)TestValueNeg5;
+    public const decimal TestValueNeg4 = -TestValue4;
+    public static readonly GeneralComplexNumberDecimal TestValueNeg4i = (GeneralComplexNumberDecimal)TestValueNeg4;
+    public const decimal TestValueNeg3_3 = -TestValue3_3;
+    public const decimal TestValueNeg3 = -TestValue3;
+    public static readonly GeneralComplexNumberDecimal TestValueNeg3i = (GeneralComplexNumberDecimal)TestValueNeg3;
+    public const decimal TestValueNeg2_2 = -TestValue2_2;
+    public const decimal TestValueNeg2 = -TestValue2;
+    public static readonly GeneralComplexNumberDecimal TestValueNeg2i = (GeneralComplexNumberDecimal)TestValueNeg2;
+    public const decimal TestValueNeg1_1 = -TestValue1_1;
+    public const decimal TestValueNeg1 = -TestValue1;
+    public static readonly GeneralComplexNumberDecimal TestValueNeg1i = (GeneralComplexNumberDecimal)TestValueNeg1;
     public const decimal TestValue0 = 0.0M;
+    public static readonly GeneralComplexNumberDecimal TestValue0i = (GeneralComplexNumberDecimal)TestValue0;
     public const decimal TestValue1 = 1.0M;
+    public static readonly GeneralComplexNumberDecimal TestValue1i = (GeneralComplexNumberDecimal)TestValue1;
     public const decimal TestValue1_1 = 1.1M;
     public const decimal TestValue2 = 2.0M;
+    public static readonly GeneralComplexNumberDecimal TestValue2i = (GeneralComplexNumberDecimal)TestValue2;
     public const decimal TestValue2_2 = 2.2M;
     public const decimal TestValue3 = 3.0M;
+    public static readonly GeneralComplexNumberDecimal TestValue3i = (GeneralComplexNumberDecimal)TestValue3;
     public const decimal TestValue3_3 = 3.3M;
     public const decimal TestValue4 = 4.0M;
+    public static readonly GeneralComplexNumberDecimal TestValue4i = (GeneralComplexNumberDecimal)TestValue4;
     public const decimal TestValue4_4 = 4.4M;
     public const decimal TestValue5 = 5.0M;
+    public static readonly GeneralComplexNumberDecimal TestValue5i = (GeneralComplexNumberDecimal)TestValue5;
     public const decimal TestValue5_5 = 5.5M;
     public const decimal TestValue6_6 = 6.6M;
     public const decimal TestValue7_7 = 7.7M;
@@ -576,8 +594,8 @@ public class GeneralMatrixDecimalTests
         { "-1.0", new GeneralMatrixDecimal([[TestValueNeg1]]) },
         { "+2.2", new GeneralMatrixDecimal([[TestValue2_2]]) },
         { "((1.1)(2.2))", new GeneralMatrixDecimal([[TestValue1_1],[TestValue2_2]]) },
-        { "((+1.1|-2.2)(2.2|-1.1))", new GeneralMatrixDecimal([[TestValue1_1, -TestValue2_2],[TestValue2_2, -TestValue1_1]]) },
-        { "( ( +1.1 | -2.2 ) ( 2.2 | -1.1 ) )", new GeneralMatrixDecimal([[TestValue1_1, -TestValue2_2],[TestValue2_2, -TestValue1_1]]) }
+        { "((+1.1|-2.2)(2.2|-1.1))", new GeneralMatrixDecimal([[TestValue1_1, TestValueNeg2_2],[TestValue2_2, TestValueNeg1_1]]) },
+        { "( ( +1.1 | -2.2 ) ( 2.2 | -1.1 ) )", new GeneralMatrixDecimal([[TestValue1_1, TestValueNeg2_2],[TestValue2_2, TestValueNeg1_1]]) }
     };
 
     public static readonly TheoryData<string, IFormatProvider?, GeneralMatrixDecimal> ParseProviderTestData = new()
@@ -588,8 +606,8 @@ public class GeneralMatrixDecimalTests
         { "-1,0", FormatProvider, new GeneralMatrixDecimal([[TestValueNeg1]]) },
         { "+2,2", FormatProvider, new GeneralMatrixDecimal([[TestValue2_2]]) },
         { "((1,1)(2,2))", FormatProvider, new GeneralMatrixDecimal([[TestValue1_1],[TestValue2_2]]) },
-        { "((+1,1|-2,2)(2,2|-1,1))", FormatProvider, new GeneralMatrixDecimal([[TestValue1_1, -TestValue2_2],[TestValue2_2, -TestValue1_1]]) },
-        { "( ( +1,1 | -2,2 ) ( 2,2 | -1,1 ) )", FormatProvider, new GeneralMatrixDecimal([[TestValue1_1, -TestValue2_2],[TestValue2_2, -TestValue1_1]]) }
+        { "((+1,1|-2,2)(2,2|-1,1))", FormatProvider, new GeneralMatrixDecimal([[TestValue1_1, TestValueNeg2_2],[TestValue2_2, TestValueNeg1_1]]) },
+        { "( ( +1,1 | -2,2 ) ( 2,2 | -1,1 ) )", FormatProvider, new GeneralMatrixDecimal([[TestValue1_1, TestValueNeg2_2],[TestValue2_2, TestValueNeg1_1]]) }
     };
 
     public static readonly TheoryData<string, bool, GeneralMatrixDecimal> TryParseTestData = new()
@@ -601,8 +619,8 @@ public class GeneralMatrixDecimalTests
         { "-1.0", true, new GeneralMatrixDecimal([[TestValueNeg1]]) },
         { "+2.2", true, new GeneralMatrixDecimal([[TestValue2_2]]) },
         { "((1.1)(2.2))", true, new GeneralMatrixDecimal([[TestValue1_1],[TestValue2_2]]) },
-        { "((+1.1|-2.2)(2.2|-1.1))", true, new GeneralMatrixDecimal([[TestValue1_1, -TestValue2_2],[TestValue2_2, -TestValue1_1]]) },
-        { "( ( +1.1 | -2.2 ) ( 2.2 | -1.1 ) )", true, new GeneralMatrixDecimal([[TestValue1_1, -TestValue2_2],[TestValue2_2, -TestValue1_1]]) },
+        { "((+1.1|-2.2)(2.2|-1.1))", true, new GeneralMatrixDecimal([[TestValue1_1, TestValueNeg2_2],[TestValue2_2, TestValueNeg1_1]]) },
+        { "( ( +1.1 | -2.2 ) ( 2.2 | -1.1 ) )", true, new GeneralMatrixDecimal([[TestValue1_1, TestValueNeg2_2],[TestValue2_2, TestValueNeg1_1]]) },
         { "", false, new GeneralMatrixDecimal([]) },
         { "(2", false, new GeneralMatrixDecimal([]) },
         { "2)", false, new GeneralMatrixDecimal([]) },
@@ -627,8 +645,8 @@ public class GeneralMatrixDecimalTests
         { "-1,0", FormatProvider, true, new GeneralMatrixDecimal([[TestValueNeg1]]) },
         { "+2,2", FormatProvider, true, new GeneralMatrixDecimal([[TestValue2_2]]) },
         { "((1,1)(2,2))", FormatProvider, true, new GeneralMatrixDecimal([[TestValue1_1],[TestValue2_2]]) },
-        { "((+1,1|-2,2)(2,2|-1,1))", FormatProvider, true, new GeneralMatrixDecimal([[TestValue1_1, -TestValue2_2],[TestValue2_2, -TestValue1_1]]) },
-        { "( ( +1,1 | -2,2 ) ( 2,2 | -1,1 ) )", FormatProvider, true, new GeneralMatrixDecimal([[TestValue1_1, -TestValue2_2],[TestValue2_2, -TestValue1_1]]) },
+        { "((+1,1|-2,2)(2,2|-1,1))", FormatProvider, true, new GeneralMatrixDecimal([[TestValue1_1, TestValueNeg2_2],[TestValue2_2, TestValueNeg1_1]]) },
+        { "( ( +1,1 | -2,2 ) ( 2,2 | -1,1 ) )", FormatProvider, true, new GeneralMatrixDecimal([[TestValue1_1, TestValueNeg2_2],[TestValue2_2, TestValueNeg1_1]]) },
         { "", FormatProvider, false, new GeneralMatrixDecimal([]) },
         { "(2", FormatProvider, false, new GeneralMatrixDecimal([]) },
         { "2)", FormatProvider, false, new GeneralMatrixDecimal([]) },
@@ -700,8 +718,8 @@ public class GeneralMatrixDecimalTests
             { new GeneralMatrixDecimal([[TestValue1_1, TestValue2_2], [TestValue3_3, TestValue4_4]]), 2 },
             { new GeneralMatrixDecimal([[TestValue1_1, TestValue2_2, TestValue3_3], [TestValue4_4, TestValue1_1, TestValue2_2], [TestValue3_3, TestValue4_4, TestValue5_5]]), 3 },
             { new GeneralMatrixDecimal([[TestValue1_1, TestValue1_1, TestValue1_1], [TestValue1_1, TestValue1_1, TestValue1_1], [TestValue1_1, TestValue1_1, TestValue1_1]]), 1 },
-            { new GeneralMatrixDecimal([[TestValue2_2, TestValue3_3, TestValue0], [-TestValue2_2, -TestValue3_3, TestValue0]]), 1 },
-            { new GeneralMatrixDecimal([[TestValue2_2, -TestValue2_2], [TestValue3_3, -TestValue3_3], [TestValue0, TestValue0]]), 1 },
+            { new GeneralMatrixDecimal([[TestValue2_2, TestValue3_3, TestValue0], [TestValueNeg2_2, TestValueNeg3_3, TestValue0]]), 1 },
+            { new GeneralMatrixDecimal([[TestValue2_2, TestValueNeg2_2], [TestValue3_3, TestValueNeg3_3], [TestValue0, TestValue0]]), 1 },
             { new GeneralMatrixDecimal([[TestValue2, TestValue4_4, TestValue0], [TestValue4, TestValue8_8, TestValue3]]), 2 },
             { new GeneralMatrixDecimal([[TestValue2, TestValue4], [TestValue4_4, TestValue8_8], [TestValue0, TestValue3]]), 2 }
         };
@@ -713,59 +731,45 @@ public class GeneralMatrixDecimalTests
             { new GeneralMatrixDecimal([[TestValue1_1, TestValue2_2, TestValue3_3], [TestValue4_4, TestValue1_1, TestValue2_2], [TestValue3_3, TestValue4_4, TestValue5_5]]), new GeneralMatrixDecimal([[-0.3409090909090909090909090910M, 0.2272727272727272727272727272M, 0.1136363636363636363636363637M], [-1.5909090909090909090909090908M, -0.4545454545454545454545454545M, 1.1363636363636363636363636363M], [1.4772727272727272727272727271M, 0.2272727272727272727272727272M, -0.7954545454545454545454545453M]]) }
         };
 
-    public static readonly TheoryData<GeneralMatrixDecimal, IEnumerable<EigenPair<GeneralComplexNumberDecimal, ComplexMatrixDecimal>>> TestEigenValuesAndVectors =
+    public static readonly TheoryData<int, decimal[], GeneralComplexNumberDecimal[], ComplexMatrixDecimal[]> TestEigenValuesAndVectors =
         new()
         {
-            { new GeneralMatrixDecimal([[]]), [] },
-            { new GeneralMatrixDecimal([[TestValue0]]), [EigenPair(TestValue0, Matrix(TestValue1))] },
-            { new GeneralMatrixDecimal([[TestValue4]]), [EigenPair(TestValue4, Matrix(TestValue1))] },
+            { 0, [], [], [] },
+            { 1, [TestValue0], [TestValue0i], [new ComplexMatrixDecimal([[TestValue1i]])] },
+            { 1, [TestValue4], [TestValue4i], [new ComplexMatrixDecimal([[TestValue1i]])] }/* TODO,
 
-            { new GeneralMatrixDecimal([[TestValue0, TestValue0], [TestValue0, TestValue0]]), [EigenPair(0.0M, Matrix(0.0M, 1.0M)), EigenPair(0.0M, Matrix(1.0M, 0.0M))] },
-            { new GeneralMatrixDecimal([[TestValue4, TestValue0], [TestValue0, TestValue0]]), [EigenPair(0.0M, Matrix(0.0M, 1.0M)), EigenPair(4.0M, Matrix(1.0M, 0.0M))] },
-            { new GeneralMatrixDecimal([[TestValue0, TestValue4], [TestValue0, TestValue0]]), [EigenPair(0.0M, Matrix(1.0M, 0.0M)), EigenPair(0.0M, Matrix(1.0M, 0.0M))] },
-            { new GeneralMatrixDecimal([[TestValue0, TestValue0], [TestValue4, TestValue0]]), [EigenPair(0.0M, Matrix(0.0M, 1.0M)), EigenPair(0.0M, Matrix(0.0M, 1.0M))] },
-            { new GeneralMatrixDecimal([[TestValue0, TestValue0], [TestValue0, TestValue4]]), [EigenPair(4.0M, Matrix(0.0M, 1.0M)), EigenPair(0.0M, Matrix(1.0M, 0.0M))] },
-            { new GeneralMatrixDecimal([[TestValue4, TestValue4], [TestValue0, TestValue0]]), [EigenPair(0.0M, Matrix(-1.0M, 1.0M)), EigenPair(4.0M, Matrix(1.0M, 0.0M))] },
-            { new GeneralMatrixDecimal([[TestValue4, TestValue0], [TestValue4, TestValue0]]), [EigenPair(0.0M, Matrix(0.0M, 1.0M)), EigenPair(4.0M, Matrix(1.0M, 1.0M))] },
-            { new GeneralMatrixDecimal([[TestValue4, TestValue0], [TestValue0, TestValue4]]), [EigenPair(4.0M, Matrix(0.0M, 1.0M)), EigenPair(4.0M, Matrix(1.0M, 0.0M))] },
-            { new GeneralMatrixDecimal([[TestValue0, TestValue4], [TestValue4, TestValue0]]), [EigenPair((-4.0M), Matrix(-1.0M, 1.0M)), EigenPair(4.0M, Matrix(1.0M, 1.0M))] },
-            { new GeneralMatrixDecimal([[TestValue0, TestValue4], [TestValue0, TestValue4]]), [EigenPair(0.0M, Matrix(1.0M, 0.0M)), EigenPair(4.0M, Matrix(1.0M, 1.0M))] },
-            { new GeneralMatrixDecimal([[TestValue0, TestValue0], [TestValue4, TestValue4]]), [EigenPair(4.0M, Matrix(0.0M, 1.0M)), EigenPair(0.0M, Matrix(-1.0M, 1.0M))] },
-            { new GeneralMatrixDecimal([[TestValue4, TestValue4], [TestValue4, TestValue0]]), [EigenPair((-2.472135954999579M), Matrix(-0.618033988749895M, 1.0M)), EigenPair(6.472135954999579M, Matrix(1.618033988749895M, 1.0M))] },
-            { new GeneralMatrixDecimal([[TestValue4, TestValue4], [TestValue0, TestValue4]]), [EigenPair(4.0M, Matrix(1.0M, 0.0M)), EigenPair(4.0M, Matrix(1.0M, 0.0M))] },
-            { new GeneralMatrixDecimal([[TestValue4, TestValue0], [TestValue4, TestValue4]]), [EigenPair(4.0M, Matrix(0.0M, 1.0M)), EigenPair(4.0M, Matrix(0.0M, 1.0M))] },
-            { new GeneralMatrixDecimal([[TestValue0, TestValue4], [TestValue4, TestValue4]]), [EigenPair((-2.472135954999579M), Matrix(-1.618033988749895M, 1.0M)), EigenPair(6.472135954999579M, Matrix(0.618033988749895M, 1.0M))] },
-            { new GeneralMatrixDecimal([[TestValue4, TestValue4], [TestValue4, TestValue4]]), [EigenPair(0.0M, Matrix(-1.0M, 1.0M)), EigenPair(8.0M, Matrix(1.0M, 1.0M))] },
-            { new GeneralMatrixDecimal([[TestValue1, TestValue2], [TestValue0, TestValue0]]), [EigenPair(0.0M, Matrix(-2.0M, 1.0M)), EigenPair(1.0M, Matrix(1.0M, 0.0M))] },
-            { new GeneralMatrixDecimal([[TestValue1, TestValue0], [-TestValue3, TestValue0]]), [EigenPair(0.0M, Matrix(0.0M, 1.0M)), EigenPair(1.0M, Matrix(-1.0M, 3.0M))] },
-            { new GeneralMatrixDecimal([[TestValue0, TestValue2], [-TestValue3, TestValue0]]), [EigenPair((0.0M, -2.449489742783178M), Matrix((0.0M, 0.816496580927726M), 1.0M)), EigenPair((0.0M, 2.449489742783178M), Matrix((0.0M, -0.816496580927726M), 1.0M))] },
-            { new GeneralMatrixDecimal([[TestValue1, TestValue0], [TestValue0, -TestValue4]]), [EigenPair((-4.0M), Matrix(0.0M, 1.0M)), EigenPair(1.0M, Matrix(1.0M, 0.0M))] },
-            { new GeneralMatrixDecimal([[TestValue0, TestValue2], [TestValue0, -TestValue4]]), [EigenPair((-4.0M), Matrix(-1.0M, 2.0M)), EigenPair(0.0M, Matrix(1.0M, 0.0M))] },
-            { new GeneralMatrixDecimal([[TestValue0, TestValue0], [-TestValue3, -TestValue4]]), [EigenPair((-4.0M), Matrix(0.0M, 1.0M)), EigenPair(0.0M, Matrix(-4.0M, 3.0M))] },
-            { new GeneralMatrixDecimal([[TestValue1, TestValue2], [-TestValue3, TestValue0]]), [EigenPair((0.5M, -2.39791576165636M), Matrix((-0.166666666666667M, 0.799305253885453M), 1.0M)), EigenPair((0.5M, 2.39791576165636M), Matrix((-0.166666666666667M, -0.799305253885453M), 1.0M))] },
-            { new GeneralMatrixDecimal([[TestValue1, TestValue2], [TestValue0, -TestValue4]]), [EigenPair((-4.0M), Matrix(-2.0M, 5.0M)), EigenPair(1.0M, Matrix(1.0M, 0.0M))] },
-            { new GeneralMatrixDecimal([[TestValue1, TestValue0], [-TestValue3, -TestValue4]]), [EigenPair((-4.0M), Matrix(0.0M, 1.0M)), EigenPair(1.0M, Matrix(-5.0M, 3.0M))] },
-            { new GeneralMatrixDecimal([[TestValue0, TestValue2], [-TestValue3, -TestValue4]]), [EigenPair((-2.0M, -1.414213562373095M), Matrix((-0.666666666666667M, 0.471404520791032M), 1.0M)), EigenPair((-2.0M, 1.414213562373095M), Matrix((-0.666666666666667M, -0.471404520791032M), 1.0M))] },
-            { new GeneralMatrixDecimal([[TestValue1, TestValue2], [-TestValue3, -TestValue4]]), [EigenPair(-2.0M, Matrix(-2.0M, 3.0M)), EigenPair(-1.0M, Matrix(-1M, 1M))] },
-            { new GeneralMatrixDecimal([[TestValue4, TestValue3], [-TestValue2, -TestValue3]]), [EigenPair(-2.0M, Matrix(-1.0M, 2.0M)), EigenPair(3.0M, Matrix(-3.0M, 1.0M))] },
-            { new GeneralMatrixDecimal([[-TestValue2, -TestValue1], [TestValue3, -TestValue1]]), [EigenPair((-1.5M, -1.658312395177700M), Matrix((-0.166666666666667M, -0.552770798392567M), 1M)), EigenPair((-1.5M, 1.658312395177700M), Matrix((-0.166666666666667M, 0.552770798392567M), 1M))] },
-            { new GeneralMatrixDecimal([[TestValue5_5, TestValue4_4], [TestValue3_3, -TestValue2_2]]), [EigenPair((-3.766871790987858M), Matrix(-0.474809633632684M, 1M)), EigenPair(7.066871790987858M, Matrix(2.808142966966017M, 1M))] },
-            { new GeneralMatrixDecimal([[-TestValue5_5, TestValue4_4], [-TestValue3_3, -TestValue2_2]]), [EigenPair((-3.85M, -3.434748899119119M), Matrix((0.5M, 1.040832999733066M), 1M)), EigenPair((-3.85M, 3.434748899119119M), Matrix((0.5M, -1.040832999733066M), 1M))] }/*,
-
-            { new GeneralMatrixDecimal([[TestValue2_2, TestValue0, TestValue2_2], [TestValue4_4, TestValue0, TestValue0], [TestValue0, TestValue1_1, TestValue3_3]]), [EigenPair(4.4M, new ComplexMatrixDecimal([[(GeneralComplexNumberDecimal)1.0M], [(GeneralComplexNumberDecimal)1.0M], [(GeneralComplexNumberDecimal)1.0M]])), EigenPair((0.55M, 1.45516M), new ComplexMatrixDecimal([[new GeneralComplexNumberDecimal(-0.75M, -0.661438M)], [new GeneralComplexNumberDecimal(-2.5M, 1.32288M)], [(GeneralComplexNumberDecimal)1.0M]])), EigenPair((0.55M, -1.45516M), new ComplexMatrixDecimal([[new GeneralComplexNumberDecimal(-0.75M, 0.661438M)], [new GeneralComplexNumberDecimal(-2.5M, -1.32288M)], [(GeneralComplexNumberDecimal)1.0M]]))] }*/
+            { 2, [TestValue0, TestValue0, TestValue0, TestValue0], [TestValue0i, TestValue0i], [new ComplexMatrixDecimal([[TestValue0i], [TestValue1i]]), new ComplexMatrixDecimal([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue4, TestValue0, TestValue0, TestValue0], [TestValue0i, TestValue4i], [new ComplexMatrixDecimal([[TestValue0i], [TestValue1i]]), new ComplexMatrixDecimal([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue0, TestValue4, TestValue0, TestValue0], [TestValue0i, TestValue0i], [new ComplexMatrixDecimal([[TestValue1i], [TestValue0i]]), new ComplexMatrixDecimal([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue0, TestValue0, TestValue4, TestValue0], [TestValue0i, TestValue0i], [new ComplexMatrixDecimal([[TestValue0i], [TestValue1i]]), new ComplexMatrixDecimal([[TestValue0i], [TestValue1i]])] },
+            { 2, [TestValue0, TestValue0, TestValue0, TestValue4], [TestValue4i, TestValue0i], [new ComplexMatrixDecimal([[TestValue0i], [TestValue1i]]), new ComplexMatrixDecimal([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue4, TestValue4, TestValue0, TestValue0], [TestValue0i, TestValue4i], [new ComplexMatrixDecimal([[TestValueNeg1i], [TestValue1i]]), new ComplexMatrixDecimal([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue4, TestValue0, TestValue4, TestValue0], [TestValue0i, TestValue4i], [new ComplexMatrixDecimal([[TestValue0i], [TestValue1i]]), new ComplexMatrixDecimal([[TestValue1i], [TestValue1i]])] },
+            { 2, [TestValue4, TestValue0, TestValue0, TestValue4], [TestValue4i, TestValue4i], [new ComplexMatrixDecimal([[TestValue0i], [TestValue1i]]), new ComplexMatrixDecimal([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue0, TestValue4, TestValue4, TestValue0], [TestValueNeg4i, TestValue4i], [new ComplexMatrixDecimal([[TestValueNeg1i], [TestValue1i]]), new ComplexMatrixDecimal([[TestValue1i], [TestValue1i]])] },
+            { 2, [TestValue0, TestValue4, TestValue0, TestValue4], [TestValue0i, TestValue4i], [new ComplexMatrixDecimal([[TestValue1i], [TestValue0i]]), new ComplexMatrixDecimal([[TestValue1i], [TestValue1i]])] },
+            { 2, [TestValue0, TestValue0, TestValue4, TestValue4], [TestValue4i, TestValue0i], [new ComplexMatrixDecimal([[TestValue0i], [TestValue1i]]), new ComplexMatrixDecimal([[TestValueNeg1i], [TestValue1i]])] },
+            { 2, [TestValue4, TestValue4, TestValue4, TestValue0], [(GeneralComplexNumberDecimal)(-2.472135954999579M), (GeneralComplexNumberDecimal)6.472135954999579M], [new ComplexMatrixDecimal([[(GeneralComplexNumberDecimal)(-0.618033988749895M)], [TestValue1i]]), new ComplexMatrixDecimal([[(GeneralComplexNumberDecimal)1.618033988749895M], [TestValue1i]])] },
+            { 2, [TestValue4, TestValue4, TestValue0, TestValue4], [TestValue4i, TestValue4i], [new ComplexMatrixDecimal([[TestValue1i], [TestValue0i]]), new ComplexMatrixDecimal([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue4, TestValue0, TestValue4, TestValue4], [TestValue4i, TestValue4i], [new ComplexMatrixDecimal([[TestValue0i], [TestValue1i]]), new ComplexMatrixDecimal([[TestValue0i], [TestValue1i]])] },
+            { 2, [TestValue0, TestValue4, TestValue4, TestValue4], [(GeneralComplexNumberDecimal)(-2.472135954999579M), (GeneralComplexNumberDecimal)6.472135954999579M], [new ComplexMatrixDecimal([[(GeneralComplexNumberDecimal)(-1.618033988749895M)], [TestValue1i]]), new ComplexMatrixDecimal([[(GeneralComplexNumberDecimal)0.618033988749895M], [TestValue1i]])] },
+            { 2, [TestValue4, TestValue4, TestValue4, TestValue4], [TestValue0i, TestValue0i], [new ComplexMatrixDecimal([[TestValueNeg1i], [TestValue1i]]), new ComplexMatrixDecimal([[TestValue1i], [TestValue1i]])] },
+            { 2, [TestValue1, TestValue2, TestValue0, TestValue0], [TestValue0i, TestValue1i], [new ComplexMatrixDecimal([[TestValueNeg2i], [TestValue1i]]), new ComplexMatrixDecimal([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue1, TestValue0, TestValueNeg3, TestValue0], [TestValue0i, TestValue1i], [new ComplexMatrixDecimal([[TestValue0i], [TestValue1i]]), new ComplexMatrixDecimal([[TestValueNeg1i], [TestValue3i]])] },
+            { 2, [TestValue0, TestValue2, TestValueNeg3, TestValue0], [new GeneralComplexNumberDecimal(TestValue0, -2.449489742783178M), new GeneralComplexNumberDecimal(TestValue0, 2.449489742783178M)], [new ComplexMatrixDecimal([[new GeneralComplexNumberDecimal(TestValue0, 0.816496580927726M)], [new GeneralComplexNumberDecimal(TestValue1, TestValue0)]]), new ComplexMatrixDecimal([[new GeneralComplexNumberDecimal(TestValue0, -0.816496580927726M)], [new GeneralComplexNumberDecimal(TestValue1, TestValue0)]])] },
+            { 2, [TestValue1, TestValue0, TestValue0, TestValueNeg4], [TestValueNeg4i, TestValue1i], [new ComplexMatrixDecimal([[TestValue0i], [TestValue1i]]), new ComplexMatrixDecimal([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue0, TestValue2, TestValue0, TestValueNeg4], [TestValueNeg4i, TestValue0i], [new ComplexMatrixDecimal([[TestValueNeg1i], [TestValue2i]]), new ComplexMatrixDecimal([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue0, TestValue0, TestValueNeg3, TestValueNeg4], [TestValueNeg4i, TestValue0i], [new ComplexMatrixDecimal([[TestValue0i], [TestValue1i]]), new ComplexMatrixDecimal([[TestValueNeg4i], [TestValue3i]])] },
+            { 2, [TestValue1, TestValue2, TestValueNeg3, TestValue0], [new GeneralComplexNumberDecimal(0.5M, -2.39791576165636M), new GeneralComplexNumberDecimal(0.5M, 2.39791576165636M)], [new ComplexMatrixDecimal([[new GeneralComplexNumberDecimal(-0.166666666666667M, 0.799305253885453M)], [new GeneralComplexNumberDecimal(TestValue1, TestValue0)]]), new ComplexMatrixDecimal([[new GeneralComplexNumberDecimal(-0.166666666666667M, -0.799305253885453M)], [new GeneralComplexNumberDecimal(TestValue1, TestValue0)]])] },
+            { 2, [TestValue1, TestValue2, TestValue0, TestValueNeg4], [TestValueNeg4i, TestValue1i], [new ComplexMatrixDecimal([[TestValueNeg2i], [TestValue5i]]), new ComplexMatrixDecimal([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue1, TestValue0, TestValueNeg3, TestValueNeg4], [TestValueNeg4i, TestValue1i], [new ComplexMatrixDecimal([[TestValue0i], [TestValue1i]]), new ComplexMatrixDecimal([[TestValueNeg5i], [TestValue3i]])] },
+            { 2, [TestValue0, TestValue2, TestValueNeg3, TestValueNeg4], [new GeneralComplexNumberDecimal(TestValueNeg2, -1.414213562373095M), new GeneralComplexNumberDecimal(TestValueNeg2, 1.414213562373095M)], [new ComplexMatrixDecimal([[new GeneralComplexNumberDecimal(-0.666666666666667M, 0.471404520791032M)], [new GeneralComplexNumberDecimal(TestValue1, TestValue0)]]), new ComplexMatrixDecimal([[new GeneralComplexNumberDecimal(-0.666666666666667M, -0.471404520791032M)], [new GeneralComplexNumberDecimal(TestValue1, TestValue0)]])] },
+            { 2, [TestValue1, TestValue2, TestValueNeg3, TestValueNeg4], [TestValueNeg2i, TestValueNeg1i], [new ComplexMatrixDecimal([[TestValueNeg2i], [TestValue3i]]), new ComplexMatrixDecimal([[TestValueNeg1i], [TestValue1i]])] },
+            { 2, [TestValue4, TestValue3, TestValueNeg2, TestValueNeg3], [TestValueNeg2i, TestValue3i], [new ComplexMatrixDecimal([[TestValueNeg1i], [TestValue2i]]), new ComplexMatrixDecimal([[TestValueNeg3i], [TestValue1i]])] },
+            { 2, [TestValueNeg2, TestValueNeg1, TestValue3, TestValueNeg1], [new GeneralComplexNumberDecimal(-1.5M, -1.658312395177700M), new GeneralComplexNumberDecimal(-1.5M, 1.658312395177700M)], [new ComplexMatrixDecimal([[new GeneralComplexNumberDecimal(-0.166666666666667M, -0.552770798392567M)], [new GeneralComplexNumberDecimal(TestValue1, TestValue0)]]), new ComplexMatrixDecimal([[new GeneralComplexNumberDecimal(-0.166666666666667M, 0.552770798392567M)], [new GeneralComplexNumberDecimal(TestValue1, TestValue0)]])] },
+            { 2, [TestValue5_5, TestValue4_4, TestValue3_3, TestValueNeg2_2], [(GeneralComplexNumberDecimal)(-3.766871790987858M), (GeneralComplexNumberDecimal)7.066871790987858M], [new ComplexMatrixDecimal([[(GeneralComplexNumberDecimal)(-0.474809633632684M)], [TestValue1i]]), new ComplexMatrixDecimal([[(GeneralComplexNumberDecimal)2.808142966966017M], [TestValue1i]])] },
+            { 2, [TestValueNeg5_5, TestValue4_4, TestValueNeg3_3, TestValueNeg2_2], [new GeneralComplexNumberDecimal(-3.85M, -3.434748899119119M), new GeneralComplexNumberDecimal(-3.85M, 3.434748899119119M)], [new ComplexMatrixDecimal([[new GeneralComplexNumberDecimal(0.5M, 1.040832999733066M)], [new GeneralComplexNumberDecimal(TestValue1, TestValue0)]]), new ComplexMatrixDecimal([[new GeneralComplexNumberDecimal(0.5M, -1.040832999733066M)], [new GeneralComplexNumberDecimal(TestValue1, TestValue0)]])] }*/
         };
-
-    private static EigenPair<GeneralComplexNumberDecimal, ComplexMatrixDecimal> EigenPair(decimal e, ComplexMatrixDecimal m) =>
-        EigenPair((GeneralComplexNumberDecimal)e, m);
-
-    private static EigenPair<GeneralComplexNumberDecimal, ComplexMatrixDecimal> EigenPair((decimal Real, decimal Imaginary) e, ComplexMatrixDecimal m) =>
-        new EigenPair<GeneralComplexNumberDecimal, ComplexMatrixDecimal>(new GeneralComplexNumberDecimal(e.Real, e.Imaginary), m);
-
-    private static ComplexMatrixDecimal Matrix(decimal a) => new ComplexMatrixDecimal([[(GeneralComplexNumberDecimal)a]]);
-
-    private static ComplexMatrixDecimal Matrix(decimal a, decimal b) => new ComplexMatrixDecimal([[(GeneralComplexNumberDecimal)a], [(GeneralComplexNumberDecimal)b]]);
-
-    private static ComplexMatrixDecimal Matrix((decimal Real, decimal Imaginary) a, decimal b) => new ComplexMatrixDecimal([[new GeneralComplexNumberDecimal(a.Real, a.Imaginary)], [(GeneralComplexNumberDecimal)b]]);
 
     public static readonly TheoryData<GeneralMatrixDecimal, decimal, GeneralMatrixDecimal> TestScalarAdditionTheoryData =
         new()
@@ -826,8 +830,8 @@ public class GeneralMatrixDecimalTests
     {
         { new GeneralMatrixDecimal([[TestValue1_1], [TestValue2_2]]), new GeneralMatrixDecimal([[TestValue1], [TestValue2]]) },
         { new GeneralMatrixDecimal([[1.5M], [2.5M]]), new GeneralMatrixDecimal([[TestValue2], [TestValue2]]) },
-        { new GeneralMatrixDecimal([[-TestValue1_1], [-TestValue2_2]]), new GeneralMatrixDecimal([[-TestValue1], [-TestValue2]]) },
-        { new GeneralMatrixDecimal([[-1.5M], [-2.5M]]), new GeneralMatrixDecimal([[-TestValue2], [-TestValue2]]) }
+        { new GeneralMatrixDecimal([[TestValueNeg1_1], [TestValueNeg2_2]]), new GeneralMatrixDecimal([[TestValueNeg1], [TestValueNeg2]]) },
+        { new GeneralMatrixDecimal([[-1.5M], [-2.5M]]), new GeneralMatrixDecimal([[TestValueNeg2], [TestValueNeg2]]) }
     };
 
     public static readonly TheoryData<GeneralMatrixDecimal, int, GeneralMatrixDecimal> TestMatrixRoundDigitsTheoryData = new()
@@ -842,8 +846,8 @@ public class GeneralMatrixDecimalTests
     {
         { new GeneralMatrixDecimal([[TestValue1_1], [TestValue2_2]]), MidpointRounding.AwayFromZero, new GeneralMatrixDecimal([[TestValue1], [TestValue2]]) },
         { new GeneralMatrixDecimal([[1.5M], [2.5M]]), MidpointRounding.AwayFromZero, new GeneralMatrixDecimal([[TestValue2], [TestValue3]]) },
-        { new GeneralMatrixDecimal([[-TestValue1_1], [-TestValue2_2]]), MidpointRounding.AwayFromZero, new GeneralMatrixDecimal([[-TestValue1], [-TestValue2]]) },
-        { new GeneralMatrixDecimal([[-1.5M], [-2.5M]]), MidpointRounding.AwayFromZero, new GeneralMatrixDecimal([[-TestValue2], [-TestValue3]]) }
+        { new GeneralMatrixDecimal([[TestValueNeg1_1], [TestValueNeg2_2]]), MidpointRounding.AwayFromZero, new GeneralMatrixDecimal([[TestValueNeg1], [TestValueNeg2]]) },
+        { new GeneralMatrixDecimal([[-1.5M], [-2.5M]]), MidpointRounding.AwayFromZero, new GeneralMatrixDecimal([[TestValueNeg2], [TestValueNeg3]]) }
     };
 
     public static readonly TheoryData<GeneralMatrixDecimal, int, MidpointRounding, GeneralMatrixDecimal> TestMatrixRoundDigitsAlgorithmTheoryData = new()

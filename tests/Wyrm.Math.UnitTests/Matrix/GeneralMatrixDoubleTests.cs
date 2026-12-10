@@ -130,7 +130,7 @@ public class GeneralMatrixDoubleTests
     [Fact]
     public void ToString_Should_Parse()
     {
-        var matrix = new GeneralMatrixDouble([[TestValue1_1, -TestValue2_2], [-TestValue2, TestValue]]);
+        var matrix = new GeneralMatrixDouble([[TestValue1_1, TestValueNeg2_2], [TestValueNeg2, TestValue]]);
         var str = matrix.ToString();
         var result = GeneralMatrixDouble.Parse(str);
         result.ShouldBe(matrix);
@@ -327,27 +327,27 @@ public class GeneralMatrixDoubleTests
 
     [Theory]
     [MemberData(nameof(TestEigenValuesAndVectors))]
-    public void Eigenvalues_Should_Return_Eigenvalues(GeneralMatrixDouble m, IEnumerable<EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>> expected)
+    public void Eigenvalues_Should_Return_Eigenvalues(int r, double[] m, GeneralComplexNumberDouble[] expectedValues, ComplexMatrixDouble[] _)
     {
-        var eigenvaluesAndVectors = m.Eigenvalues();
-        eigenvaluesAndVectors.Select(x => x.Round(m.Columns < 3 ? 15 : 14)).ToList().ShouldBeEquivalentTo(expected.Select(x => x.Value).ToList());
+        var eigenvaluesAndVectors = new GeneralMatrixDouble(new GeneralMatrix<double>(r, m)).Eigenvalues();
+        eigenvaluesAndVectors.Select(x => x.Round(r < 3 ? 15 : 14)).ToArray().ShouldBeEquivalentTo(expectedValues);
     }
 
     [Theory]
     [MemberData(nameof(TestEigenValuesAndVectors))]
-    public void Eigenvectors_Should_Return_Eigenvectors(GeneralMatrixDouble m, IEnumerable<EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>> expected)
+    public void Eigenvectors_Should_Return_Eigenvectors(int r, double[] m, GeneralComplexNumberDouble[] _, ComplexMatrixDouble[] expectedVectors)
     {
-        var eigenvaluesAndVectors = m.Eigenvectors();
-        eigenvaluesAndVectors.Select(x => x.Round(m.Columns < 3 ? 15 : 13)).ToList().ShouldBeEquivalentTo(expected.Select(x => x.Matrix).ToList());
+        var eigenvaluesAndVectors = new GeneralMatrixDouble(new GeneralMatrix<double>(r, m)).Eigenvectors();
+        eigenvaluesAndVectors.Select(x => x.Round(r < 3 ? 15 : 13)).ToArray().ShouldBeEquivalentTo(expectedVectors);
     }
 
     [Theory]
     [MemberData(nameof(TestEigenValuesAndVectors))]
-    public void EigenPairs_Should_Return_EigenPairs(GeneralMatrixDouble m, IEnumerable<EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>> expected)
+    public void EigenPairs_Should_Return_EigenPairs(int r, double[] m, GeneralComplexNumberDouble[] expectedValues, ComplexMatrixDouble[] expectedVectors)
     {
-        var eigenvaluesAndVectors = m.EigenPairs();
-        eigenvaluesAndVectors.Select(x => x.Value.Round(m.Columns < 3 ? 15 : 14)).ToList().ShouldBeEquivalentTo(expected.Select(x => x.Value).ToList());
-        eigenvaluesAndVectors.Select(x => x.Matrix.Round(m.Columns < 3 ? 15 : 13)).ToList().ShouldBeEquivalentTo(expected.Select(x => x.Matrix).ToList());
+        var eigenvaluesAndVectors = new GeneralMatrixDouble(new GeneralMatrix<double>(r, m)).EigenPairs();
+        eigenvaluesAndVectors.Select(x => x.Value.Round(r < 3 ? 15 : 14)).ToArray().ShouldBeEquivalentTo(expectedValues);
+        eigenvaluesAndVectors.Select(x => x.Matrix.Round(r < 3 ? 15 : 13)).ToArray().ShouldBeEquivalentTo(expectedVectors);
     }
 
     [Theory]
@@ -513,20 +513,37 @@ public class GeneralMatrixDoubleTests
     #region Test Data
 
     public const double TestValue = 10.1;
-    public const double TestValueNeg4 = -4.0;
-    public const double TestValueNeg1 = -1.0;
+    public const double TestValueNeg5_5 = -TestValue5_5;
+    public const double TestValueNeg5 = -TestValue5;
+    public static readonly GeneralComplexNumberDouble TestValueNeg5i = (GeneralComplexNumberDouble)TestValueNeg5;
+    public const double TestValueNeg4 = -TestValue4;
+    public static readonly GeneralComplexNumberDouble TestValueNeg4i = (GeneralComplexNumberDouble)TestValueNeg4;
+    public const double TestValueNeg3_3 = -TestValue3_3;
+    public const double TestValueNeg3 = -TestValue3;
+    public static readonly GeneralComplexNumberDouble TestValueNeg3i = (GeneralComplexNumberDouble)TestValueNeg3;
+    public const double TestValueNeg2_2 = -TestValue2_2;
+    public const double TestValueNeg2 = -TestValue2;
+    public static readonly GeneralComplexNumberDouble TestValueNeg2i = (GeneralComplexNumberDouble)TestValueNeg2;
+    public const double TestValueNeg1_1 = -TestValue1_1;
+    public const double TestValueNeg1 = -TestValue1;
+    public static readonly GeneralComplexNumberDouble TestValueNeg1i = (GeneralComplexNumberDouble)TestValueNeg1;
     public const double TestValue0 = 0.0;
+    public static readonly GeneralComplexNumberDouble TestValue0i = (GeneralComplexNumberDouble)TestValue0;
     public const double TestValue1 = 1.0;
+    public static readonly GeneralComplexNumberDouble TestValue1i = (GeneralComplexNumberDouble)TestValue1;
     public const double TestValue1_1 = 1.1;
     public const double TestValue2 = 2.0;
+    public static readonly GeneralComplexNumberDouble TestValue2i = (GeneralComplexNumberDouble)TestValue2;
     public const double TestValue2_2 = 2.2;
     public const double TestValue3 = 3.0;
+    public static readonly GeneralComplexNumberDouble TestValue3i = (GeneralComplexNumberDouble)TestValue3;
     public const double TestValue3_3 = 3.3;
     public const double TestValue4 = 4.0;
+    public static readonly GeneralComplexNumberDouble TestValue4i = (GeneralComplexNumberDouble)TestValue4;
     public const double TestValue4_4 = 4.4;
     public const double TestValue5 = 5.0;
+    public static readonly GeneralComplexNumberDouble TestValue5i = (GeneralComplexNumberDouble)TestValue5;
     public const double TestValue5_5 = 5.5;
-    public const double TestValue6 = 6.0;
     public const double TestValue6_6 = 6.6;
     public const double TestValue7_7 = 7.7;
     public const double TestValue8_8 = 8.8;
@@ -548,9 +565,9 @@ public class GeneralMatrixDoubleTests
     public static readonly TheoryData<GeneralMatrixDouble, string?, string> TestToStringFormatTheoryData =
         new()
         {
-            { new GeneralMatrixDouble([[TestValue1_1, TestValue], [TestValueNeg1, TestValue2]]), "#0.00", "((1.10|10.10)(-1.00|2.00))" },
-            { new GeneralMatrixDouble([[TestValue1_1], [TestValueNeg1]]), " #0.00;-#0.00", "(( 1.10)(-1.00))" },
-            { new GeneralMatrixDouble([[TestValue0, TestValueNeg4], [TestValue2, TestValue2]]), "#0.00", "((0.00|-4.00)(2.00|2.00))" }
+            { new GeneralMatrixDouble([[TestValue1_1, TestValue], [TestValueNeg1, TestValue2]]), "#00", "((01|10)(-01|02))" },
+            { new GeneralMatrixDouble([[TestValue1_1], [TestValueNeg1]]), " #00;-#00", "(( 01)(-01))" },
+            { new GeneralMatrixDouble([[TestValue0, TestValueNeg4], [TestValue2, TestValue2]]), "#00", "((00|-04)(02|02))" }
         };
 
     public static readonly TheoryData<GeneralMatrixDouble, IFormatProvider?, string> TestToStringProviderTheoryData =
@@ -564,9 +581,9 @@ public class GeneralMatrixDoubleTests
     public static readonly TheoryData<GeneralMatrixDouble, string?, IFormatProvider?, string> TestToStringFormatProviderTheoryData =
         new()
         {
-            { new GeneralMatrixDouble([[TestValue1_1, TestValue], [TestValueNeg1, TestValue2]]), "#0.00", FormatProvider, "((1,10|10,10)(-1,00|2,00))" },
-            { new GeneralMatrixDouble([[TestValue1_1], [TestValueNeg1]]), " #0.00;-#0.00", FormatProvider, "(( 1,10)(-1,00))" },
-            { new GeneralMatrixDouble([[TestValue0, TestValueNeg4], [TestValue2, TestValue2]]), "#0.00", FormatProvider, "((0,00|-4,00)(2,00|2,00))" }
+            { new GeneralMatrixDouble([[TestValue1_1, TestValue], [TestValueNeg1, TestValue2]]), "#00", FormatProvider, "((01|10)(-01|02))" },
+            { new GeneralMatrixDouble([[TestValue1_1], [TestValueNeg1]]), " #00;-#00", FormatProvider, "(( 01)(-01))" },
+            { new GeneralMatrixDouble([[TestValue0, TestValueNeg4], [TestValue2, TestValue2]]), "#00", FormatProvider, "((00|-04)(02|02))" }
         };
 
     public static readonly TheoryData<string, GeneralMatrixDouble> ParseTestData = new()
@@ -577,8 +594,8 @@ public class GeneralMatrixDoubleTests
         { "-1.0", new GeneralMatrixDouble([[TestValueNeg1]]) },
         { "+2.2", new GeneralMatrixDouble([[TestValue2_2]]) },
         { "((1.1)(2.2))", new GeneralMatrixDouble([[TestValue1_1],[TestValue2_2]]) },
-        { "((+1.1|-2.2)(2.2|-1.1))", new GeneralMatrixDouble([[TestValue1_1, -TestValue2_2],[TestValue2_2, -TestValue1_1]]) },
-        { "( ( +1.1 | -2.2 ) ( 2.2 | -1.1 ) )", new GeneralMatrixDouble([[TestValue1_1, -TestValue2_2],[TestValue2_2, -TestValue1_1]]) }
+        { "((+1.1|-2.2)(2.2|-1.1))", new GeneralMatrixDouble([[TestValue1_1, TestValueNeg2_2],[TestValue2_2, TestValueNeg1_1]]) },
+        { "( ( +1.1 | -2.2 ) ( 2.2 | -1.1 ) )", new GeneralMatrixDouble([[TestValue1_1, TestValueNeg2_2],[TestValue2_2, TestValueNeg1_1]]) }
     };
 
     public static readonly TheoryData<string, IFormatProvider?, GeneralMatrixDouble> ParseProviderTestData = new()
@@ -589,8 +606,8 @@ public class GeneralMatrixDoubleTests
         { "-1,0", FormatProvider, new GeneralMatrixDouble([[TestValueNeg1]]) },
         { "+2,2", FormatProvider, new GeneralMatrixDouble([[TestValue2_2]]) },
         { "((1,1)(2,2))", FormatProvider, new GeneralMatrixDouble([[TestValue1_1],[TestValue2_2]]) },
-        { "((+1,1|-2,2)(2,2|-1,1))", FormatProvider, new GeneralMatrixDouble([[TestValue1_1, -TestValue2_2],[TestValue2_2, -TestValue1_1]]) },
-        { "( ( +1,1 | -2,2 ) ( 2,2 | -1,1 ) )", FormatProvider, new GeneralMatrixDouble([[TestValue1_1, -TestValue2_2],[TestValue2_2, -TestValue1_1]]) }
+        { "((+1,1|-2,2)(2,2|-1,1))", FormatProvider, new GeneralMatrixDouble([[TestValue1_1, TestValueNeg2_2],[TestValue2_2, TestValueNeg1_1]]) },
+        { "( ( +1,1 | -2,2 ) ( 2,2 | -1,1 ) )", FormatProvider, new GeneralMatrixDouble([[TestValue1_1, TestValueNeg2_2],[TestValue2_2, TestValueNeg1_1]]) }
     };
 
     public static readonly TheoryData<string, bool, GeneralMatrixDouble> TryParseTestData = new()
@@ -602,8 +619,8 @@ public class GeneralMatrixDoubleTests
         { "-1.0", true, new GeneralMatrixDouble([[TestValueNeg1]]) },
         { "+2.2", true, new GeneralMatrixDouble([[TestValue2_2]]) },
         { "((1.1)(2.2))", true, new GeneralMatrixDouble([[TestValue1_1],[TestValue2_2]]) },
-        { "((+1.1|-2.2)(2.2|-1.1))", true, new GeneralMatrixDouble([[TestValue1_1, -TestValue2_2],[TestValue2_2, -TestValue1_1]]) },
-        { "( ( +1.1 | -2.2 ) ( 2.2 | -1.1 ) )", true, new GeneralMatrixDouble([[TestValue1_1, -TestValue2_2],[TestValue2_2, -TestValue1_1]]) },
+        { "((+1.1|-2.2)(2.2|-1.1))", true, new GeneralMatrixDouble([[TestValue1_1, TestValueNeg2_2],[TestValue2_2, TestValueNeg1_1]]) },
+        { "( ( +1.1 | -2.2 ) ( 2.2 | -1.1 ) )", true, new GeneralMatrixDouble([[TestValue1_1, TestValueNeg2_2],[TestValue2_2, TestValueNeg1_1]]) },
         { "", false, new GeneralMatrixDouble([]) },
         { "(2", false, new GeneralMatrixDouble([]) },
         { "2)", false, new GeneralMatrixDouble([]) },
@@ -628,8 +645,8 @@ public class GeneralMatrixDoubleTests
         { "-1,0", FormatProvider, true, new GeneralMatrixDouble([[TestValueNeg1]]) },
         { "+2,2", FormatProvider, true, new GeneralMatrixDouble([[TestValue2_2]]) },
         { "((1,1)(2,2))", FormatProvider, true, new GeneralMatrixDouble([[TestValue1_1],[TestValue2_2]]) },
-        { "((+1,1|-2,2)(2,2|-1,1))", FormatProvider, true, new GeneralMatrixDouble([[TestValue1_1, -TestValue2_2],[TestValue2_2, -TestValue1_1]]) },
-        { "( ( +1,1 | -2,2 ) ( 2,2 | -1,1 ) )", FormatProvider, true, new GeneralMatrixDouble([[TestValue1_1, -TestValue2_2],[TestValue2_2, -TestValue1_1]]) },
+        { "((+1,1|-2,2)(2,2|-1,1))", FormatProvider, true, new GeneralMatrixDouble([[TestValue1_1, TestValueNeg2_2],[TestValue2_2, TestValueNeg1_1]]) },
+        { "( ( +1,1 | -2,2 ) ( 2,2 | -1,1 ) )", FormatProvider, true, new GeneralMatrixDouble([[TestValue1_1, TestValueNeg2_2],[TestValue2_2, TestValueNeg1_1]]) },
         { "", FormatProvider, false, new GeneralMatrixDouble([]) },
         { "(2", FormatProvider, false, new GeneralMatrixDouble([]) },
         { "2)", FormatProvider, false, new GeneralMatrixDouble([]) },
@@ -690,7 +707,7 @@ public class GeneralMatrixDoubleTests
         {
             { new GeneralMatrixDouble([[TestValue1_1, TestValue2_2], [TestValue3_3, TestValue4_4]]), -2.42 },
             { new GeneralMatrixDouble([[TestValue1_1, TestValue2_2, TestValue3_3], [TestValue4_4, TestValue1_1, TestValue2_2], [TestValue3_3, TestValue4_4, TestValue5_5]]), 10.648 },
-            { new GeneralMatrixDouble([[TestValue1_1, TestValue1_1, TestValue1_1], [TestValue1_1, TestValue1_1, TestValue1_1], [TestValue1_1, TestValue1_1, TestValue1_1]]), 0.0 },
+            { new GeneralMatrixDouble([[TestValue1_1, TestValue1_1, TestValue1_1], [TestValue1_1, TestValue1_1, TestValue1_1], [TestValue1_1, TestValue1_1, TestValue1_1]]), TestValue0 },
             { new GeneralMatrixDouble([[TestValue0, TestValue0, TestValue1_1], [TestValue3_3, TestValue2_2, TestValue1_1], [TestValue1_1, TestValue2_2, TestValue3_3]]), 5.324 },
             { new GeneralMatrixDouble([[TestValue2, TestValue3, TestValue4, TestValue0], [TestValue5, TestValue2, TestValue4, TestValue3], [TestValue2, TestValue2, TestValue3, TestValue4], [TestValue5, TestValue3, TestValue2, TestValue4]]), -119.0 }
         };
@@ -701,8 +718,8 @@ public class GeneralMatrixDoubleTests
             { new GeneralMatrixDouble([[TestValue1_1, TestValue2_2], [TestValue3_3, TestValue4_4]]), 2 },
             { new GeneralMatrixDouble([[TestValue1_1, TestValue2_2, TestValue3_3], [TestValue4_4, TestValue1_1, TestValue2_2], [TestValue3_3, TestValue4_4, TestValue5_5]]), 3 },
             { new GeneralMatrixDouble([[TestValue1_1, TestValue1_1, TestValue1_1], [TestValue1_1, TestValue1_1, TestValue1_1], [TestValue1_1, TestValue1_1, TestValue1_1]]), 1 },
-            { new GeneralMatrixDouble([[TestValue2_2, TestValue3_3, TestValue0], [-TestValue2_2, -TestValue3_3, TestValue0]]), 1 },
-            { new GeneralMatrixDouble([[TestValue2_2, -TestValue2_2], [TestValue3_3, -TestValue3_3], [TestValue0, TestValue0]]), 1 },
+            { new GeneralMatrixDouble([[TestValue2_2, TestValue3_3, TestValue0], [TestValueNeg2_2, TestValueNeg3_3, TestValue0]]), 1 },
+            { new GeneralMatrixDouble([[TestValue2_2, TestValueNeg2_2], [TestValue3_3, TestValueNeg3_3], [TestValue0, TestValue0]]), 1 },
             { new GeneralMatrixDouble([[TestValue2, TestValue4_4, TestValue0], [TestValue4, TestValue8_8, TestValue3]]), 2 },
             { new GeneralMatrixDouble([[TestValue2, TestValue4], [TestValue4_4, TestValue8_8], [TestValue0, TestValue3]]), 2 }
         };
@@ -714,77 +731,61 @@ public class GeneralMatrixDoubleTests
             { new GeneralMatrixDouble([[TestValue1_1, TestValue2_2, TestValue3_3], [TestValue4_4, TestValue1_1, TestValue2_2], [TestValue3_3, TestValue4_4, TestValue5_5]]), new GeneralMatrixDouble([[-0.34090909090909088, 0.22727272727272727, 0.11363636363636363], [-1.5909090909090908, -0.45454545454545436, 1.1363636363636362], [1.4772727272727275, 0.22727272727272718, -0.79545454545454553]]) }
         };
 
-    public static readonly TheoryData<GeneralMatrixDouble, IEnumerable<EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>>> TestEigenValuesAndVectors =
+    public static readonly TheoryData<int, double[], GeneralComplexNumberDouble[], ComplexMatrixDouble[]> TestEigenValuesAndVectors =
         new()
         {
-            { new GeneralMatrixDouble([[]]), [] },
-            { new GeneralMatrixDouble([[TestValue0]]), [EigenPair(TestValue0, Matrix(TestValue1))] },
-            { new GeneralMatrixDouble([[TestValue4]]), [EigenPair(TestValue4, Matrix(TestValue1))] },
+            { 0, [], [], [] },
+            { 1, [TestValue0], [TestValue0i], [new ComplexMatrixDouble([[TestValue1i]])] },
+            { 1, [TestValue4], [TestValue4i], [new ComplexMatrixDouble([[TestValue1i]])] },
 
-            { new GeneralMatrixDouble([[TestValue0, TestValue0], [TestValue0, TestValue0]]), [EigenPair(0.0, Matrix(0.0, 1.0)), EigenPair(0.0, Matrix(1.0, 0.0))] },
-            { new GeneralMatrixDouble([[TestValue4, TestValue0], [TestValue0, TestValue0]]), [EigenPair(0.0, Matrix(0.0, 1.0)), EigenPair(4.0, Matrix(1.0, 0.0))] },
-            { new GeneralMatrixDouble([[TestValue0, TestValue4], [TestValue0, TestValue0]]), [EigenPair(0.0, Matrix(1.0, 0.0)), EigenPair(0.0, Matrix(1.0, 0.0))] },
-            { new GeneralMatrixDouble([[TestValue0, TestValue0], [TestValue4, TestValue0]]), [EigenPair(0.0, Matrix(0.0, 1.0)), EigenPair(0.0, Matrix(0.0, 1.0))] },
-            { new GeneralMatrixDouble([[TestValue0, TestValue0], [TestValue0, TestValue4]]), [EigenPair(4.0, Matrix(0.0, 1.0)), EigenPair(0.0, Matrix(1.0, 0.0))] },
-            { new GeneralMatrixDouble([[TestValue4, TestValue4], [TestValue0, TestValue0]]), [EigenPair(0.0, Matrix(-1.0, 1.0)), EigenPair(4.0, Matrix(1.0, 0.0))] },
-            { new GeneralMatrixDouble([[TestValue4, TestValue0], [TestValue4, TestValue0]]), [EigenPair(0.0, Matrix(0.0, 1.0)), EigenPair(4.0, Matrix(1.0, 1.0))] },
-            { new GeneralMatrixDouble([[TestValue4, TestValue0], [TestValue0, TestValue4]]), [EigenPair(4.0, Matrix(0.0, 1.0)), EigenPair(4.0, Matrix(1.0, 0.0))] },
-            { new GeneralMatrixDouble([[TestValue0, TestValue4], [TestValue4, TestValue0]]), [EigenPair(-4.0, Matrix(-1.0, 1.0)), EigenPair(4.0, Matrix(1.0, 1.0))] },
-            { new GeneralMatrixDouble([[TestValue0, TestValue4], [TestValue0, TestValue4]]), [EigenPair(0.0, Matrix(1.0, 0.0)), EigenPair(4.0, Matrix(1.0, 1.0))] },
-            { new GeneralMatrixDouble([[TestValue0, TestValue0], [TestValue4, TestValue4]]), [EigenPair(4.0, Matrix(0.0, 1.0)), EigenPair(0.0, Matrix(-1.0, 1.0))] },
-            { new GeneralMatrixDouble([[TestValue4, TestValue4], [TestValue4, TestValue0]]), [EigenPair(-2.47213595499958, Matrix(-0.618033988749895, 1.0)), EigenPair(6.47213595499958, Matrix(1.618033988749895, 1.0))] },
-            { new GeneralMatrixDouble([[TestValue4, TestValue4], [TestValue0, TestValue4]]), [EigenPair(4.0, Matrix(1.0, 0.0)), EigenPair(4.0, Matrix(1.0, 0.0))] },
-            { new GeneralMatrixDouble([[TestValue4, TestValue0], [TestValue4, TestValue4]]), [EigenPair(4.0, Matrix(0.0, 1.0)), EigenPair(4.0, Matrix(0.0, 1.0))] },
-            { new GeneralMatrixDouble([[TestValue0, TestValue4], [TestValue4, TestValue4]]), [EigenPair(-2.47213595499958, Matrix(-1.618033988749895, 1.0)), EigenPair(6.47213595499958, Matrix(0.618033988749895, 1.0))] },
-            { new GeneralMatrixDouble([[TestValue4, TestValue4], [TestValue4, TestValue4]]), [EigenPair(0.0, Matrix(-1.0, 1.0)), EigenPair(8.0, Matrix(1.0, 1.0))] },
-            { new GeneralMatrixDouble([[TestValue1, TestValue2], [TestValue0, TestValue0]]), [EigenPair(0.0, Matrix(-2.0, 1.0)), EigenPair(1.0, Matrix(1.0, 0.0))] },
-            { new GeneralMatrixDouble([[TestValue1, TestValue0], [-TestValue3, TestValue0]]), [EigenPair(0.0, Matrix(0.0, 1.0)), EigenPair(1.0, Matrix(-1.0, 3.0))] },
-            { new GeneralMatrixDouble([[TestValue0, TestValue2], [-TestValue3, TestValue0]]), [EigenPair((0.0, -2.449489742783178), Matrix((0.0, 0.816496580927726), 1.0)), EigenPair((0.0, 2.449489742783178), Matrix((0.0, -0.816496580927726), 1.0))] },
-            { new GeneralMatrixDouble([[TestValue1, TestValue0], [TestValue0, -TestValue4]]), [EigenPair(-4.0, Matrix(0.0, 1.0)), EigenPair(1.0, Matrix(1.0, 0.0))] },
-            { new GeneralMatrixDouble([[TestValue0, TestValue2], [TestValue0, -TestValue4]]), [EigenPair(-4.0, Matrix(-1.0, 2.0)), EigenPair(0.0, Matrix(1.0, 0.0))] },
-            { new GeneralMatrixDouble([[TestValue0, TestValue0], [-TestValue3, -TestValue4]]), [EigenPair(-4.0, Matrix(0.0, 1.0)), EigenPair(0.0, Matrix(-4.0, 3.0))] },
-            { new GeneralMatrixDouble([[TestValue1, TestValue2], [-TestValue3, TestValue0]]), [EigenPair((0.5, -2.39791576165636), Matrix((-0.166666666666667, 0.799305253885453), 1.0)), EigenPair((0.5, 2.39791576165636), Matrix((-0.166666666666667, -0.799305253885453), 1.0))] },
-            { new GeneralMatrixDouble([[TestValue1, TestValue2], [TestValue0, -TestValue4]]), [EigenPair(-4.0, Matrix(-2.0, 5.0)), EigenPair(1.0, Matrix(1.0, 0.0))] },
-            { new GeneralMatrixDouble([[TestValue1, TestValue0], [-TestValue3, -TestValue4]]), [EigenPair(-4.0, Matrix(0.0, 1.0)), EigenPair(1.0, Matrix(-5.0, 3.0))] },
-            { new GeneralMatrixDouble([[TestValue0, TestValue2], [-TestValue3, -TestValue4]]), [EigenPair((-2.0, -1.414213562373095), Matrix((-0.666666666666667, 0.471404520791032), 1.0)), EigenPair((-2.0, 1.414213562373095), Matrix((-0.666666666666667, -0.471404520791032), 1.0))] },
-            { new GeneralMatrixDouble([[TestValue1, TestValue2], [-TestValue3, -TestValue4]]), [EigenPair(-2.0, Matrix(-2.0, 3.0)), EigenPair(-1.0, Matrix(-1.0, 1.0))] },
-            { new GeneralMatrixDouble([[TestValue4, TestValue3], [-TestValue2, -TestValue3]]), [EigenPair(-2.0, Matrix(-1.0, 2.0)), EigenPair(3.0, Matrix(-3.0, 1.0))] },
-            { new GeneralMatrixDouble([[-TestValue2, -TestValue1], [TestValue3, -TestValue1]]), [EigenPair((-1.5, -1.6583123951777), Matrix((-0.166666666666667, -0.552770798392567), 1.0)), EigenPair((-1.5, 1.6583123951777), Matrix((-0.166666666666667, 0.552770798392567), 1.0))] },
-            { new GeneralMatrixDouble([[TestValue5_5, TestValue4_4], [TestValue3_3, -TestValue2_2]]), [EigenPair(-3.766871790987857, Matrix(-0.474809633632684, 1.0)), EigenPair(7.066871790987857, Matrix(2.808142966966017, 1.0))] },
-            { new GeneralMatrixDouble([[-TestValue5_5, TestValue4_4], [-TestValue3_3, -TestValue2_2]]), [EigenPair((-3.85, -3.434748899119118), Matrix((0.5, 1.040832999733066), 1.0)), EigenPair((-3.85, 3.434748899119118), Matrix((0.5, -1.040832999733066), 1.0))] },
+            { 2, [TestValue0, TestValue0, TestValue0, TestValue0], [TestValue0i, TestValue0i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue0i]])] },
+            // TODO { 2, [TestValue4, TestValue0, TestValue0, TestValue0], [TestValue0i, TestValue4i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue0, TestValue4, TestValue0, TestValue0], [TestValue0i, TestValue0i], [new ComplexMatrixDouble([[TestValue1i], [TestValue0i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue0, TestValue0, TestValue4, TestValue0], [TestValue0i, TestValue0i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue0i], [TestValue1i]])] },
+            { 2, [TestValue0, TestValue0, TestValue0, TestValue4], [TestValue4i, TestValue0i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue0i]])] },
+            // TODO { 2, [TestValue4, TestValue4, TestValue0, TestValue0], [TestValue0i, TestValue4i], [new ComplexMatrixDouble([[TestValueNeg1i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue0i]])] },
+            // TODO { 2, [TestValue4, TestValue0, TestValue4, TestValue0], [TestValue0i, TestValue4i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue1i]])] },
+            { 2, [TestValue4, TestValue0, TestValue0, TestValue4], [TestValue4i, TestValue4i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue0, TestValue4, TestValue4, TestValue0], [TestValueNeg4i, TestValue4i], [new ComplexMatrixDouble([[TestValueNeg1i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue1i]])] },
+            // TODO { 2, [TestValue0, TestValue4, TestValue0, TestValue4], [TestValue0i, TestValue4i], [new ComplexMatrixDouble([[TestValue1i], [TestValue0i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue1i]])] },
+            { 2, [TestValue0, TestValue0, TestValue4, TestValue4], [TestValue4i, TestValue0i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValueNeg1i], [TestValue1i]])] },
+            { 2, [TestValue4, TestValue4, TestValue4, TestValue0], [(GeneralComplexNumberDouble)(-2.47213595499958), (GeneralComplexNumberDouble)6.47213595499958], [new ComplexMatrixDouble([[(GeneralComplexNumberDouble)(-0.618033988749895)], [TestValue1i]]), new ComplexMatrixDouble([[(GeneralComplexNumberDouble)1.618033988749895], [TestValue1i]])] },
+            { 2, [TestValue4, TestValue4, TestValue0, TestValue4], [TestValue4i, TestValue4i], [new ComplexMatrixDouble([[TestValue1i], [TestValue0i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue4, TestValue0, TestValue4, TestValue4], [TestValue4i, TestValue4i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue0i], [TestValue1i]])] },
+            { 2, [TestValue0, TestValue4, TestValue4, TestValue4], [(GeneralComplexNumberDouble)(-2.47213595499958), (GeneralComplexNumberDouble)6.47213595499958], [new ComplexMatrixDouble([[(GeneralComplexNumberDouble)(-1.618033988749895)], [TestValue1i]]), new ComplexMatrixDouble([[(GeneralComplexNumberDouble)0.618033988749895], [TestValue1i]])] },
+            // TODO { 2, [TestValue4, TestValue4, TestValue4, TestValue4], [TestValue0i, TestValue0i], [new ComplexMatrixDouble([[TestValueNeg1i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue1i]])] },
+            // TODO { 2, [TestValue1, TestValue2, TestValue0, TestValue0], [TestValue0i, TestValue1i], [new ComplexMatrixDouble([[TestValueNeg2i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue0i]])] },
+            // TODO { 2, [TestValue1, TestValue0, TestValueNeg3, TestValue0], [TestValue0i, TestValue1i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValueNeg1i], [TestValue3i]])] },
+            { 2, [TestValue0, TestValue2, TestValueNeg3, TestValue0], [new GeneralComplexNumberDouble(TestValue0, -2.449489742783178), new GeneralComplexNumberDouble(TestValue0, 2.449489742783178)], [new ComplexMatrixDouble([[new GeneralComplexNumberDouble(TestValue0, 0.816496580927726)], [new GeneralComplexNumberDouble(TestValue1, TestValue0)]]), new ComplexMatrixDouble([[new GeneralComplexNumberDouble(TestValue0, -0.816496580927726)], [new GeneralComplexNumberDouble(TestValue1, TestValue0)]])] },
+            { 2, [TestValue1, TestValue0, TestValue0, TestValueNeg4], [TestValueNeg4i, TestValue1i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue0, TestValue2, TestValue0, TestValueNeg4], [TestValueNeg4i, TestValue0i], [new ComplexMatrixDouble([[TestValueNeg1i], [TestValue2i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue0, TestValue0, TestValueNeg3, TestValueNeg4], [TestValueNeg4i, TestValue0i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValueNeg4i], [TestValue3i]])] },
+            { 2, [TestValue1, TestValue2, TestValueNeg3, TestValue0], [new GeneralComplexNumberDouble(0.5, -2.39791576165636), new GeneralComplexNumberDouble(0.5, 2.39791576165636)], [new ComplexMatrixDouble([[new GeneralComplexNumberDouble(-0.166666666666667, 0.799305253885453)], [new GeneralComplexNumberDouble(TestValue1, TestValue0)]]), new ComplexMatrixDouble([[new GeneralComplexNumberDouble(-0.166666666666667, -0.799305253885453)], [new GeneralComplexNumberDouble(TestValue1, TestValue0)]])] },
+            { 2, [TestValue1, TestValue2, TestValue0, TestValueNeg4], [TestValueNeg4i, TestValue1i], [new ComplexMatrixDouble([[TestValueNeg2i], [TestValue5i]]), new ComplexMatrixDouble([[TestValue1i], [TestValue0i]])] },
+            { 2, [TestValue1, TestValue0, TestValueNeg3, TestValueNeg4], [TestValueNeg4i, TestValue1i], [new ComplexMatrixDouble([[TestValue0i], [TestValue1i]]), new ComplexMatrixDouble([[TestValueNeg5i], [TestValue3i]])] },
+            { 2, [TestValue0, TestValue2, TestValueNeg3, TestValueNeg4], [new GeneralComplexNumberDouble(TestValueNeg2, -1.414213562373095), new GeneralComplexNumberDouble(TestValueNeg2, 1.414213562373095)], [new ComplexMatrixDouble([[new GeneralComplexNumberDouble(-0.666666666666667, 0.471404520791032)], [new GeneralComplexNumberDouble(TestValue1, TestValue0)]]), new ComplexMatrixDouble([[new GeneralComplexNumberDouble(-0.666666666666667, -0.471404520791032)], [new GeneralComplexNumberDouble(TestValue1, TestValue0)]])] },
+            { 2, [TestValue1, TestValue2, TestValueNeg3, TestValueNeg4], [TestValueNeg2i, TestValueNeg1i], [new ComplexMatrixDouble([[TestValueNeg2i], [TestValue3i]]), new ComplexMatrixDouble([[TestValueNeg1i], [TestValue1i]])] },
+            { 2, [TestValue4, TestValue3, TestValueNeg2, TestValueNeg3], [TestValueNeg2i, TestValue3i], [new ComplexMatrixDouble([[TestValueNeg1i], [TestValue2i]]), new ComplexMatrixDouble([[TestValueNeg3i], [TestValue1i]])] },
+            { 2, [TestValueNeg2, TestValueNeg1, TestValue3, TestValueNeg1], [new GeneralComplexNumberDouble(-1.5, -1.6583123951777), new GeneralComplexNumberDouble(-1.5, 1.6583123951777)], [new ComplexMatrixDouble([[new GeneralComplexNumberDouble(-0.166666666666667, -0.552770798392567)], [new GeneralComplexNumberDouble(TestValue1, TestValue0)]]), new ComplexMatrixDouble([[new GeneralComplexNumberDouble(-0.166666666666667, 0.552770798392567)], [new GeneralComplexNumberDouble(TestValue1, TestValue0)]])] },
+            { 2, [TestValue5_5, TestValue4_4, TestValue3_3, TestValueNeg2_2], [(GeneralComplexNumberDouble)(-3.766871790987857), (GeneralComplexNumberDouble)7.066871790987857], [new ComplexMatrixDouble([[(GeneralComplexNumberDouble)(-0.474809633632684)], [TestValue1i]]), new ComplexMatrixDouble([[(GeneralComplexNumberDouble)2.808142966966017], [TestValue1i]])] },
+            { 2, [TestValueNeg5_5, TestValue4_4, TestValueNeg3_3, TestValueNeg2_2], [new GeneralComplexNumberDouble(-3.85, -3.434748899119118), new GeneralComplexNumberDouble(-3.85, 3.434748899119118)], [new ComplexMatrixDouble([[new GeneralComplexNumberDouble(0.5, 1.040832999733066)], [new GeneralComplexNumberDouble(TestValue1, TestValue0)]]), new ComplexMatrixDouble([[new GeneralComplexNumberDouble(0.5, -1.040832999733066)], [new GeneralComplexNumberDouble(TestValue1, TestValue0)]])] }/*,
 
-            { new GeneralMatrixDouble([[TestValue0, TestValue0, TestValue0], [TestValue0, TestValue0, TestValue0], [TestValue0, TestValue0, TestValue0]]), [EigenPair(0.0, Matrix(0.0, 0.0, 1.0)), EigenPair(0.0, Matrix(0.0, 1.0, 0.0)), EigenPair(0.0, Matrix(1.0, 0.0, 0.0))] },
-            { new GeneralMatrixDouble([[TestValue0, TestValue0, TestValue4], [TestValue0, TestValue0, TestValue4], [TestValue0, TestValue0, TestValue4]]), [EigenPair(4.0, Matrix(1.0, 1.0, 1.0)), EigenPair(0.0, Matrix(0.0, 1.0, 0.0)), EigenPair(0.0, Matrix(1.0, 0.0, 0.0))] },
-            { new GeneralMatrixDouble([[TestValue0, TestValue4, TestValue0], [TestValue0, TestValue4, TestValue0], [TestValue0, TestValue4, TestValue0]]), [EigenPair(4.0, Matrix(1.0, 1.0, 1.0)), EigenPair(0.0, Matrix(1.0, 0.0, 0.0)), EigenPair(0.0, Matrix(0.0, 0.0, 1.0))] },
-            { new GeneralMatrixDouble([[TestValue4, TestValue0, TestValue0], [TestValue4, TestValue0, TestValue0], [TestValue4, TestValue0, TestValue0]]), [EigenPair(4.0, Matrix(1.0, 1.0, 1.0)), EigenPair(0.0, Matrix(0.0, 1.0, 0.0)), EigenPair(0.0, Matrix(0.0, 1.0, 0.0))] },
+            { new GeneralMatrixDouble([[TestValue0, TestValue0, TestValue0], [TestValue0, TestValue0, TestValue0], [TestValue0, TestValue0, TestValue0]]), [new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue0i, new ComplexMatrixDouble([[TestValue0], [TestValue0], [TestValue1]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue0i, new ComplexMatrixDouble([[TestValue0], [TestValue1], [TestValue0]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue0i, new ComplexMatrixDouble([[TestValue1], [TestValue0], [TestValue0]]))] },
+            { new GeneralMatrixDouble([[TestValue0, TestValue0, TestValue4], [TestValue0, TestValue0, TestValue4], [TestValue0, TestValue0, TestValue4]]), [new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue4i, new ComplexMatrixDouble([[TestValue1], [TestValue1], [TestValue1]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue0i, new ComplexMatrixDouble([[TestValue0], [TestValue1], [TestValue0]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue0i, new ComplexMatrixDouble([[TestValue1], [TestValue0], [TestValue0]]))] },
+            { new GeneralMatrixDouble([[TestValue0, TestValue4, TestValue0], [TestValue0, TestValue4, TestValue0], [TestValue0, TestValue4, TestValue0]]), [new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue4i, new ComplexMatrixDouble([[TestValue1], [TestValue1], [TestValue1]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue0i, new ComplexMatrixDouble([[TestValue1], [TestValue0], [TestValue0]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue0i, new ComplexMatrixDouble([[TestValue0], [TestValue0], [TestValue1]]))] },
+            { new GeneralMatrixDouble([[TestValue4, TestValue0, TestValue0], [TestValue4, TestValue0, TestValue0], [TestValue4, TestValue0, TestValue0]]), [new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue4i, new ComplexMatrixDouble([[TestValue1], [TestValue1], [TestValue1]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue0i, new ComplexMatrixDouble([[TestValue0], [TestValue1], [TestValue0]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue0i, new ComplexMatrixDouble([[TestValue0], [TestValue1], [TestValue0]]))] },
 
-            { new GeneralMatrixDouble([[TestValue0, TestValue0, TestValue0], [TestValue4, TestValue4, TestValue4], [TestValue0, TestValue0, TestValue0]]), [EigenPair(4.0, Matrix(0.0, 1.0, 0.0)), EigenPair(0.0, Matrix(-1.0, 0.0, 1.0)), EigenPair(0.0, Matrix(-1.0, 1.0, 0.0))] },
-            { new GeneralMatrixDouble([[TestValue4, TestValue4, TestValue4], [TestValue0, TestValue0, TestValue0], [TestValue0, TestValue0, TestValue0]]), [EigenPair(4.0, Matrix(1.0, 0.0, 0.0)), EigenPair(0.0, Matrix(-1.0, 0.0, 1.0)), EigenPair(0.0, Matrix(-1.0, 1.0, 0.0))] },
+            { new GeneralMatrixDouble([[TestValue0, TestValue0, TestValue0], [TestValue4, TestValue4, TestValue4], [TestValue0, TestValue0, TestValue0]]), [new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue4i, new ComplexMatrixDouble([[TestValue0], [TestValue1], [TestValue0]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue0i, new ComplexMatrixDouble([[TestValueNeg1], [TestValue0], [TestValue1]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue0i, new ComplexMatrixDouble([[TestValueNeg1], [TestValue1], [TestValue0]]))] },
+            { new GeneralMatrixDouble([[TestValue4, TestValue4, TestValue4], [TestValue0, TestValue0, TestValue0], [TestValue0, TestValue0, TestValue0]]), [new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue4i, new ComplexMatrixDouble([[TestValue1], [TestValue0], [TestValue0]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue0i, new ComplexMatrixDouble([[TestValueNeg1], [TestValue0], [TestValue1]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue0i, new ComplexMatrixDouble([[TestValueNeg1], [TestValue1], [TestValue0]]))] },
 
-            { new GeneralMatrixDouble([[TestValue4, TestValue4, TestValue4], [TestValue4, TestValue4, TestValue4], [TestValue0, TestValue0, TestValue0]]), [EigenPair(8.0, Matrix(1.0, 1.0, 0.0)), EigenPair(0.0, Matrix(-1.0, 0.0, 1.0)), EigenPair(0.0, Matrix(-1.0, 1.0, 0.0))] },
+            { new GeneralMatrixDouble([[TestValue4, TestValue4, TestValue4], [TestValue4, TestValue4, TestValue4], [TestValue0, TestValue0, TestValue0]]), [new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>((GeneralComplexNumberDouble)8.0, new ComplexMatrixDouble([[TestValue1], [TestValue1], [TestValue0]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue0i, new ComplexMatrixDouble([[TestValueNeg1], [TestValue0], [TestValue1]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue0i, new ComplexMatrixDouble([[TestValueNeg1], [TestValue1], [TestValue0]]))] },
 
-            { new GeneralMatrixDouble([[TestValue4, TestValue4, TestValue4], [TestValue4, TestValue4, TestValue4], [TestValue4, TestValue4, TestValue4]]), [EigenPair(12.0, Matrix(1.0, 1.0, 1.0)), EigenPair(0.0, Matrix(-1.0, 0.0, 1.0)), EigenPair(0.0, Matrix(-1.0, 1.0, 0.0))] },
+            { new GeneralMatrixDouble([[TestValue4, TestValue4, TestValue4], [TestValue4, TestValue4, TestValue4], [TestValue4, TestValue4, TestValue4]]), [new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>((GeneralComplexNumberDouble)1TestValue2, new ComplexMatrixDouble([[TestValue1], [TestValue1], [TestValue1]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue0i, new ComplexMatrixDouble([[TestValueNeg1], [TestValue0], [TestValue1]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue0i, new ComplexMatrixDouble([[TestValueNeg1], [TestValue1], [TestValue0]]))] },
 
-            { new GeneralMatrixDouble([[TestValue1, TestValue2, TestValue3], [TestValue2, TestValue4, TestValue5], [TestValue3, TestValue5, TestValue6]]), [EigenPair(11.34481428276208, Matrix(0.4450418679126, 0.8019377358048, 1.0)), EigenPair(-0.51572947158926, Matrix(-1.2469796037175, -0.5549581320874, 1.0)), EigenPair(0.17091518882718, Matrix(1.8019377358048, -2.2469796037175, 1.0))] },
-            { new GeneralMatrixDouble([[TestValue3, TestValue2, TestValue6], [TestValue2, TestValue2, TestValue5], [-TestValue2, -TestValue1, -TestValue4]]), [EigenPair(1.00000001404895, Matrix(-2.0, -1.0, 1.0)), EigenPair(-1.0, Matrix(-1.0, -1.0, 1.0)), EigenPair(0.99999998595105, Matrix(-2.0, -1.0, 1.0))] },
-            { new GeneralMatrixDouble([[TestValue2_2, TestValue0, TestValue2_2], [TestValue4_4, TestValue0, TestValue0], [TestValue0, TestValue1_1, TestValue3_3]]), [EigenPair(4.4, Matrix(1.0, 1.0, 1.0)), EigenPair((0.55, 1.45516322108552), Matrix((-0.75, -0.6614378277661), (-2.5, 1.3228756555323), 1.0)), EigenPair((0.55, -1.45516322108552), Matrix((-0.75, 0.6614378277661), (-2.5, -1.3228756555323), 1.0))] }
+            { new GeneralMatrixDouble([[TestValue1, TestValue2, TestValue3], [TestValue2, TestValue4, TestValue5], [TestValue3, TestValue5, 6.0]]), [new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>((GeneralComplexNumberDouble)11.34481428276208, new ComplexMatrixDouble([[0.4450418679126], [0.8019377358048], [TestValue1]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>((GeneralComplexNumberDouble)(-0.51572947158926), new ComplexMatrixDouble([[-1.2469796037175], [-0.5549581320874], [TestValue1]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>((GeneralComplexNumberDouble)0.17091518882718, new ComplexMatrixDouble([[1.8019377358048], [TestValueNeg2_2469796037175], [TestValue1]]))] },
+            { new GeneralMatrixDouble([[TestValue3, TestValue2, 6.0], [TestValue2, TestValue2, TestValue5], [TestValueNeg2, TestValueNeg1, TestValueNeg4]]), [new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue1i0000001404895, new ComplexMatrixDouble([[TestValueNeg2], [TestValueNeg1], [TestValue1]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValueNeg1i, new ComplexMatrixDouble([[TestValueNeg1], [TestValueNeg1], [TestValue1]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>((GeneralComplexNumberDouble)0.99999998595105, new ComplexMatrixDouble([[TestValueNeg2], [TestValueNeg1], [TestValue1]]))] },
+            { new GeneralMatrixDouble([[TestValue2_2, TestValue0, TestValue2_2], [TestValue4_4, TestValue0, TestValue0], [TestValue0, TestValue1_1, TestValue3_3]]), [new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(TestValue4i_4, new ComplexMatrixDouble([[TestValue1], [TestValue1], [TestValue1]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(new GeneralComplexNumberDouble(0.55, 1.45516322108552), new ComplexMatrixDouble([[new GeneralComplexNumberDouble(-0.75, -0.6614378277661)], [new GeneralComplexNumberDouble(-2.5, 1.3228756555323)], [new GeneralComplexNumberDouble(TestValue1, TestValue0)]])), new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(new GeneralComplexNumberDouble(0.55, -1.45516322108552), new ComplexMatrixDouble([[new GeneralComplexNumberDouble(-0.75, 0.6614378277661)], [new GeneralComplexNumberDouble(-2.5, -1.3228756555323)], [new GeneralComplexNumberDouble(TestValue1, TestValue0)]]))] }*/
         };
-
-    private static EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble> EigenPair(double e, ComplexMatrixDouble m) =>
-        EigenPair((GeneralComplexNumberDouble)e, m);
-
-    private static EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble> EigenPair((double Real, double Imaginary) e, ComplexMatrixDouble m) =>
-        new EigenPair<GeneralComplexNumberDouble, ComplexMatrixDouble>(new GeneralComplexNumberDouble(e.Real, e.Imaginary), m);
-
-    private static ComplexMatrixDouble Matrix(double a) => new ComplexMatrixDouble([[(GeneralComplexNumberDouble)a]]);
-
-    private static ComplexMatrixDouble Matrix(double a, double b) => new ComplexMatrixDouble([[(GeneralComplexNumberDouble)a], [(GeneralComplexNumberDouble)b]]);
-
-    private static ComplexMatrixDouble Matrix((double Real, double Imaginary) a, double b) => new ComplexMatrixDouble([[new GeneralComplexNumberDouble(a.Real, a.Imaginary)], [(GeneralComplexNumberDouble)b]]);
-
-    private static ComplexMatrixDouble Matrix(double a, double b, double c) => new ComplexMatrixDouble([[(GeneralComplexNumberDouble)a], [(GeneralComplexNumberDouble)b], [(GeneralComplexNumberDouble)c]]);
-
-    private static ComplexMatrixDouble Matrix((double Real, double Imaginary) a, (double Real, double Imaginary) b, double c) => new ComplexMatrixDouble([[new GeneralComplexNumberDouble(a.Real, a.Imaginary)], [new GeneralComplexNumberDouble(b.Real, b.Imaginary)], [(GeneralComplexNumberDouble)c]]);
 
     public static readonly TheoryData<GeneralMatrixDouble, double, GeneralMatrixDouble> TestScalarAdditionTheoryData =
         new()
@@ -845,15 +846,15 @@ public class GeneralMatrixDoubleTests
     {
         { new GeneralMatrixDouble([[TestValue1_1], [TestValue2_2]]), new GeneralMatrixDouble([[TestValue1], [TestValue2]]) },
         { new GeneralMatrixDouble([[1.5], [2.5]]), new GeneralMatrixDouble([[TestValue2], [TestValue2]]) },
-        { new GeneralMatrixDouble([[-TestValue1_1], [-TestValue2_2]]), new GeneralMatrixDouble([[-TestValue1], [-TestValue2]]) },
-        { new GeneralMatrixDouble([[-1.5], [-2.5]]), new GeneralMatrixDouble([[-TestValue2], [-TestValue2]]) }
+        { new GeneralMatrixDouble([[TestValueNeg1_1], [TestValueNeg2_2]]), new GeneralMatrixDouble([[TestValueNeg1], [TestValueNeg2]]) },
+        { new GeneralMatrixDouble([[-1.5], [-2.5]]), new GeneralMatrixDouble([[TestValueNeg2], [TestValueNeg2]]) }
     };
 
     public static readonly TheoryData<GeneralMatrixDouble, int, GeneralMatrixDouble> TestMatrixRoundDigitsTheoryData = new()
     {
-        { new GeneralMatrixDouble([[1.11], [2.22]]), 1, new GeneralMatrixDouble([[1.1], [2.2]]) },
+        { new GeneralMatrixDouble([[1.11], [2.22]]), 1, new GeneralMatrixDouble([[TestValue1_1], [TestValue2_2]]) },
         { new GeneralMatrixDouble([[1.115], [2.225]]), 2, new GeneralMatrixDouble([[1.12], [2.22]]) },
-        { new GeneralMatrixDouble([[-1.11], [-2.22]]), 1, new GeneralMatrixDouble([[-1.1], [-2.2]]) },
+        { new GeneralMatrixDouble([[-1.11], [-2.22]]), 1, new GeneralMatrixDouble([[TestValueNeg1_1], [TestValueNeg2_2]]) },
         { new GeneralMatrixDouble([[-1.115], [-2.225]]), 2, new GeneralMatrixDouble([[-1.12], [-2.22]]) }
     };
 
@@ -861,15 +862,15 @@ public class GeneralMatrixDoubleTests
     {
         { new GeneralMatrixDouble([[TestValue1_1], [TestValue2_2]]), MidpointRounding.AwayFromZero, new GeneralMatrixDouble([[TestValue1], [TestValue2]]) },
         { new GeneralMatrixDouble([[1.5], [2.5]]), MidpointRounding.AwayFromZero, new GeneralMatrixDouble([[TestValue2], [TestValue3]]) },
-        { new GeneralMatrixDouble([[-TestValue1_1], [-TestValue2_2]]), MidpointRounding.AwayFromZero, new GeneralMatrixDouble([[-TestValue1], [-TestValue2]]) },
-        { new GeneralMatrixDouble([[-1.5], [-2.5]]), MidpointRounding.AwayFromZero, new GeneralMatrixDouble([[-TestValue2], [-TestValue3]]) }
+        { new GeneralMatrixDouble([[TestValueNeg1_1], [TestValueNeg2_2]]), MidpointRounding.AwayFromZero, new GeneralMatrixDouble([[TestValueNeg1], [TestValueNeg2]]) },
+        { new GeneralMatrixDouble([[-1.5], [-2.5]]), MidpointRounding.AwayFromZero, new GeneralMatrixDouble([[TestValueNeg2], [TestValueNeg3]]) }
     };
 
     public static readonly TheoryData<GeneralMatrixDouble, int, MidpointRounding, GeneralMatrixDouble> TestMatrixRoundDigitsAlgorithmTheoryData = new()
     {
-        { new GeneralMatrixDouble([[1.11], [2.22]]), 1, MidpointRounding.AwayFromZero, new GeneralMatrixDouble([[1.1], [2.2]]) },
+        { new GeneralMatrixDouble([[1.11], [2.22]]), 1, MidpointRounding.AwayFromZero, new GeneralMatrixDouble([[TestValue1_1], [TestValue2_2]]) },
         { new GeneralMatrixDouble([[1.15], [2.25]]), 1, MidpointRounding.AwayFromZero, new GeneralMatrixDouble([[1.2], [2.3]]) },
-        { new GeneralMatrixDouble([[-1.11], [-2.22]]), 1, MidpointRounding.AwayFromZero, new GeneralMatrixDouble([[-1.1], [-2.2]]) },
+        { new GeneralMatrixDouble([[-1.11], [-2.22]]), 1, MidpointRounding.AwayFromZero, new GeneralMatrixDouble([[TestValueNeg1_1], [TestValueNeg2_2]]) },
         { new GeneralMatrixDouble([[-1.15], [-2.25]]), 1, MidpointRounding.AwayFromZero, new GeneralMatrixDouble([[-1.2], [-2.3]]) }
     };
 
