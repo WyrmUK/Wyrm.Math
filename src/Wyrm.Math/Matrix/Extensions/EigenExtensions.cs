@@ -118,31 +118,26 @@ internal static class EigenExtensions
         for (var index = 0; index < eigenvalues.Count; ++index)
         {
             var eigenvalue = eigenvalues.ElementAt(index);
-            var altEigenvalues = new List<T2>();
-            for (var alt = 0; alt < eigenvalues.Count; ++alt)
-            {
-                if (alt == index) continue;
-                altEigenvalues.Add(eigenvalues.ElementAt(alt));
-            }
-            eigenPairs.Add(new EigenPair<T2, T3>(eigenvalue, matrix.CayleyHamiltonVector(altEigenvalues, altEigenvalues.Count - index, funcs)));
+            eigenPairs.Add(new EigenPair<T2, T3>(eigenvalue, matrix.CayleyHamiltonVector(eigenvalues, index, funcs)));
         }
         return eigenPairs;
     }
 
-    private static T3 CayleyHamiltonVector<T1, T2, T3>(this GeneralMatrix<T1> matrix, List<T2> eigenvalues, int nonZeroRow, ITypeFunctions<T1, T2, T3> funcs) where T1 : struct where T2 : struct where T3 : struct
+    private static T3 CayleyHamiltonVector<T1, T2, T3>(this GeneralMatrix<T1> matrix, ICollection<T2> eigenvalues, int valueNo, ITypeFunctions<T1, T2, T3> funcs) where T1 : struct where T2 : struct where T3 : struct
     {
-        var term = CayleyHamiltonTerm(matrix, eigenvalues[0], funcs);
-        for (var index = 1; index < eigenvalues.Count; ++index)
+        var term = CayleyHamiltonTerm(matrix, eigenvalues.ElementAt(valueNo == 0 ? 1 : 0), funcs);
+        for (var index = valueNo > 1 ? 1 : 2; index < eigenvalues.Count; ++index)
         {
-            term = funcs.Mul(term, CayleyHamiltonTerm(matrix, eigenvalues[index], funcs));
+            if (index == valueNo) continue;
+            term = funcs.Mul(term, CayleyHamiltonTerm(matrix, eigenvalues.ElementAt(index), funcs));
         }
-        return funcs.ComplexMatrix(term.FirstNonZeroColumn(() => (Enumerable.Range(0, matrix.Rows).Any(r => Enumerable.Range(0, matrix.Columns).All(c => funcs.Nez(matrix[c, r]))), nonZeroRow), funcs).NormaliseVector(funcs).NormaliseNegatives(funcs));
+        return funcs.ComplexMatrix(term.FirstNonZeroColumn(funcs).HandleZeroVector(matrix, valueNo, funcs).NormaliseVector(funcs).NormaliseNegatives(funcs));
     }
 
     private static GeneralMatrix<T2> CayleyHamiltonTerm<T1, T2>(this GeneralMatrix<T1> matrix, T2 eigenvalue, ITypeFunctions<T1, T2> funcs) where T1 : struct where T2 : struct =>
         funcs.Sub(matrix, funcs.Mul(eigenvalue, matrix.IdentityMatrix(funcs)));
 
-    private static GeneralMatrix<T2> FirstNonZeroColumn<T1, T2>(this GeneralMatrix<T2> matrix, Func<(bool NonZero, int NonZeroRow)> zeroFunc, ITypeFunctions<T1, T2> funcs) where T1 : struct where T2 : struct
+    private static GeneralMatrix<T2> FirstNonZeroColumn<T1, T2>(this GeneralMatrix<T2> matrix, ITypeFunctions<T1, T2> funcs) where T1 : struct where T2 : struct
     {
         for (var col = 0; col < matrix.Columns; ++col)
         {
@@ -151,15 +146,16 @@ internal static class EigenExtensions
 
             return column;
         }
-        var (nonZero, nonZeroRow) = zeroFunc();
-        var zeroColumn = new GeneralMatrix<T2>(1, matrix.Rows);
-        if (nonZero)
-        {
-            zeroColumn[0, 0] = funcs.Cast(funcs.NegOne());
-            ++nonZeroRow;
-        }
-        zeroColumn[0, nonZeroRow] = funcs.Cast(funcs.One());
-        return zeroColumn;
+        return matrix.Column(0);
+    }
+
+    private static GeneralMatrix<T2> HandleZeroVector<T1, T2>(this GeneralMatrix<T2> vector, GeneralMatrix<T1> matrix, int valueNo, ITypeFunctions<T1, T2> funcs) where T1 : struct where T2 : struct
+    {
+        if (!vector.Values.All(funcs.Eqz)) return vector; // Fudge: If all columns are very small then treat as zeros.
+
+        // TODO: If a row has a value then
+        vector[0, vector.Rows - valueNo - 1] = funcs.Cast(funcs.One());
+        return vector;
     }
 
     private static GeneralMatrix<T2> Column<T2>(this GeneralMatrix<T2> matrix, int column) where T2 : struct

@@ -14,6 +14,7 @@ internal class GeneralComplexNumberDoubleFunctions : CommonComplexDoubleFunction
     private static readonly GeneralComplexNumberDouble FourValue = new(4D, 0D);
     private static readonly GeneralComplexNumberDouble NineValue = new(9D, 0D);
     private static readonly GeneralComplexNumberDouble TwentySevenValue = new(27D, 0D);
+    private static readonly GeneralComplexNumberDecimal NegThirdValue = new(-0.33333333333333333M, 0M);
     private static readonly GeneralComplexNumberDouble NegHalfValue = new(-0.5D, 0D);
     private static readonly GeneralComplexNumberDouble NegOneValue = new(-1D, 0D);
 
@@ -23,11 +24,13 @@ internal class GeneralComplexNumberDoubleFunctions : CommonComplexDoubleFunction
     public GeneralComplexNumberDouble Four() => FourValue;
     public GeneralComplexNumberDouble Nine() => NineValue;
     public GeneralComplexNumberDouble TwentySeven() => TwentySevenValue;
+    public GeneralComplexNumberDouble NegThird() => NegThirdValue;
     public GeneralComplexNumberDouble NegHalf() => NegHalfValue;
     public GeneralComplexNumberDouble NegOne() => NegOneValue;
     public bool Nez(GeneralComplexNumberDouble v) => v != ZeroValue;
     public bool Eq1(GeneralComplexNumberDouble v) => v == OneValue;
     public bool Ne1(GeneralComplexNumberDouble v) => v != OneValue;
+    public GeneralComplexNumberDouble Neg(GeneralComplexNumberDouble v) => -v;
     public GeneralComplexNumberDouble Add(GeneralComplexNumberDouble v1, GeneralComplexNumberDouble v2, GeneralComplexNumberDouble v3) => v1 + v2 + v3;
     public GeneralComplexNumberDouble Mul(GeneralComplexNumberDouble v1, GeneralComplexNumberDouble v2, GeneralComplexNumberDouble v3) => v1 * v2 * v3;
     public GeneralComplexNumberDouble Mul(GeneralComplexNumberDouble v1, GeneralComplexNumberDouble v2, GeneralComplexNumberDouble v3, GeneralComplexNumberDouble v4) => v1 * v2 * v3 * v4;

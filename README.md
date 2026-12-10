@@ -327,6 +327,10 @@ Creates a matrix from an enumerable of enumerable decimal or double values.
 
 ## Wyrm.Math.Formula
 Provides common formula.
+### FirstDegreeEquation
+First degree equation formula.
+#### Root
+Calculates the root of a first degree equation.
 ### Quadratic
 Quadratic equation formula.
 #### Roots

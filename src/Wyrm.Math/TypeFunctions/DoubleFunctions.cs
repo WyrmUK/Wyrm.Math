@@ -14,6 +14,7 @@ internal class DoubleFunctions : CommonComplexDoubleFunctions, ITypeFunctions<do
     public double Four() => 4D;
     public double Nine() => 9D;
     public double TwentySeven() => 27D;
+    public double NegThird() => -0.33333333333333333;
     public double NegHalf() => -0.5;
     public double NegOne() => -1D;
     public bool Eqz(double v) => v == 0D;

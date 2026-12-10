@@ -18,9 +18,7 @@ public static class Quadratic
     /// <returns>The roots.</returns>
     /// <exception cref="DivideByZeroException">Thrown if a and b are 0).</exception>
     public static ICollection<GeneralComplexNumberDecimal> Roots(decimal a, decimal b, decimal c) =>
-        a == 0M
-            ? [(GeneralComplexNumberDecimal)(-c / b)]
-            : Quadratic<decimal, GeneralComplexNumberDecimal>.Roots(a, b, c, DecimalFunctions.TypeFunctions);
+        Quadratic<decimal, GeneralComplexNumberDecimal>.Roots(a, b, c, DecimalFunctions.TypeFunctions);
 
     /// <summary>
     /// Calculate roots of a quadratic equation of form ax&#178; + bx + c = 0.
@@ -31,9 +29,7 @@ public static class Quadratic
     /// <returns>The roots.</returns>
     /// <exception cref="DivideByZeroException">Thrown if a and b are 0).</exception>
     public static ICollection<GeneralComplexNumberDouble> Roots(double a, double b, double c) =>
-        a == 0D
-            ? [(GeneralComplexNumberDouble)(-c / b)]
-            : Quadratic<double, GeneralComplexNumberDouble>.Roots(a, b, c, DoubleFunctions.TypeFunctions);
+        Quadratic<double, GeneralComplexNumberDouble>.Roots(a, b, c, DoubleFunctions.TypeFunctions);
 
     /// <summary>
     /// Calculate roots of a quadratic equation of form ax&#178; + bx + c = 0.
@@ -44,9 +40,7 @@ public static class Quadratic
     /// <returns>The roots.</returns>
     /// <exception cref="DivideByZeroException">Thrown if a and b are 0).</exception>
     public static ICollection<GeneralComplexNumberDecimal> Roots(GeneralComplexNumberDecimal a, GeneralComplexNumberDecimal b, GeneralComplexNumberDecimal c) =>
-        a.Real == 0M && a.Imaginary == 0M
-            ? [-c / b]
-            : Quadratic<GeneralComplexNumberDecimal, GeneralComplexNumberDecimal>.Roots(a, b, c, GeneralComplexNumberDecimalFunctions.TypeFunctions);
+        Quadratic<GeneralComplexNumberDecimal, GeneralComplexNumberDecimal>.Roots(a, b, c, GeneralComplexNumberDecimalFunctions.TypeFunctions);
 
     /// <summary>
     /// Calculate roots of a quadratic equation of form ax&#178; + bx + c = 0.
@@ -57,7 +51,5 @@ public static class Quadratic
     /// <returns>The roots.</returns>
     /// <exception cref="DivideByZeroException">Thrown if a and b are 0).</exception>
     public static ICollection<GeneralComplexNumberDouble> Roots(GeneralComplexNumberDouble a, GeneralComplexNumberDouble b, GeneralComplexNumberDouble c) =>
-        a.Real == 0D && a.Imaginary == 0D
-            ? [-c / b]
-            : Quadratic<GeneralComplexNumberDouble, GeneralComplexNumberDouble>.Roots(a, b, c, GeneralComplexNumberDoubleFunctions.TypeFunctions);
+        Quadratic<GeneralComplexNumberDouble, GeneralComplexNumberDouble>.Roots(a, b, c, GeneralComplexNumberDoubleFunctions.TypeFunctions);
 }

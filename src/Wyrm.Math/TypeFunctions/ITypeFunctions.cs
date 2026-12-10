@@ -10,6 +10,7 @@ internal interface ITypeFunctions<T> where T : struct
     T Four();
     T Nine();
     T TwentySeven();
+    T NegThird();
     T NegHalf();
     T NegOne();
     bool Eqz(T v);
@@ -34,17 +35,13 @@ internal interface IComplexTypeFunctions<T2> where T2 : struct
     bool Eqz(T2 v);
     bool EqzTol(T2 v);
     bool Ltz(T2 v);
-    T2 Neg(T2 v);
     T2 Add(T2 v1, T2 v2);
     T2 Sub(T2 v1, T2 v2);
     T2 Mul(T2 v1, T2 v2);
-    T2 HalfOf(T2 v);
     T2 Div(T2 v1, T2 v2);
     T2 Sqrt(T2 v);
     T2 Cbrt(T2 v);
     bool AboveTolerance(T2 v);
-    bool InTolerance(T2 v);
-    GeneralMatrix<T2> Add(GeneralMatrix<T2> m1, GeneralMatrix<T2> m2);
     GeneralMatrix<T2> Sub(GeneralMatrix<T2> m1, GeneralMatrix<T2> m2);
     GeneralMatrix<T2> Mul(GeneralMatrix<T2> m, T2 v);
     GeneralMatrix<T2> Mul(GeneralMatrix<T2> m1, GeneralMatrix<T2> m2);

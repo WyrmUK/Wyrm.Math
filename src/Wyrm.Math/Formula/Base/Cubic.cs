@@ -6,6 +6,15 @@ internal class Cubic<T1, T2> where T1 : struct where T2 : struct
 {
     public static ICollection<T2> Roots(T1 a, T1 b, T1 c, T1 d, ITypeFunctions<T1, T2> funcs)
     {
+        return funcs.Eqz(a)
+            ? Quadratic<T1, T2>.Roots(b, c, d, funcs)
+            : funcs.Eqz(d)
+                ? [..Quadratic<T1, T2>.Roots(a, b, c, funcs), funcs.Zero()]
+                : CalculateRoots(a, b, c, d, funcs);
+    }
+
+    public static ICollection<T2> CalculateRoots(T1 a, T1 b, T1 c, T1 d, ITypeFunctions<T1, T2> funcs)
+    {
         var delta0 = funcs.Sub(funcs.Mul(b, b), funcs.Mul(funcs.Three(), a, c));
         var delta1 = funcs.Add(funcs.Sub(funcs.Mul(funcs.Two(), funcs.Mul(b, b, b)), funcs.Mul(funcs.Nine(), a, b, c)), funcs.Mul(funcs.TwentySeven(), a, a, d));
 
@@ -24,7 +33,7 @@ internal class Cubic<T1, T2> where T1 : struct where T2 : struct
         var d1 = funcs.Eqz(c1) ? c1 : funcs.Div(delta0, c1);
         var d2 = funcs.Eqz(c2) ? c2 : funcs.Div(delta0, c2);
 
-        var negThirdA = funcs.Div(funcs.NegOne(), funcs.Mul(funcs.Three(), a));
+        var negThirdA = funcs.Div(funcs.NegThird(), a);
         return
             [
                 funcs.Mul(negThirdA, funcs.Add(b, c0, d0)),

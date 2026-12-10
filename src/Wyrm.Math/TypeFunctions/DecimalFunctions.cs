@@ -14,6 +14,7 @@ internal class DecimalFunctions : CommonComplexDecimalFunctions, ITypeFunctions<
     public decimal Four() => 4M;
     public decimal Nine() => 9M;
     public decimal TwentySeven() => 27M;
+    public decimal NegThird() => -0.33333333333333333M;
     public decimal NegHalf() => -0.5M;
     public decimal NegOne() => -1M;
     public bool Eqz(decimal v) => v == 0M;
