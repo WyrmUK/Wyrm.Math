@@ -38,6 +38,13 @@ internal class GeneralComplexNumberDecimalFunctions : CommonComplexDecimalFuncti
 
     public GeneralComplexNumberDecimal Cast(GeneralComplexNumberDecimal v) => v;
     public GeneralComplexNumberDecimal Abs(GeneralComplexNumberDecimal v) => (GeneralComplexNumberDecimal)v.Abs();
+    public GeneralComplexNumberDecimal SmallestViableFraction(GeneralComplexNumberDecimal[] v)
+    {
+        var candidates = v.SelectMany<GeneralComplexNumberDecimal, decimal>(x => [x.Real.Abs() % 1M, x.Imaginary.Abs() % 1M]).Where(x => x != 0M);
+        if (candidates.Any() && candidates.All(v => v >= 0.01M && decimal.IsInteger(1M / v)))
+            return (GeneralComplexNumberDecimal)candidates.Min();
+        return ZeroValue;
+    }
     public GeneralMatrix<GeneralComplexNumberDecimal> CopyAs(GeneralMatrix<GeneralComplexNumberDecimal> m) => new(m.Columns, [.. m.Values]);
     public GeneralMatrix<GeneralComplexNumberDecimal> Mul(GeneralComplexNumberDecimal v, GeneralMatrix<GeneralComplexNumberDecimal> m) => (v * new ComplexMatrixDecimal(m)).Matrix;
 }

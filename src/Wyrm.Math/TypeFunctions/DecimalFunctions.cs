@@ -40,6 +40,13 @@ internal class DecimalFunctions : CommonComplexDecimalFunctions, ITypeFunctions<
     public GeneralComplexNumberDecimal Div(decimal v1, GeneralComplexNumberDecimal v2) => v1 / v2;
     public GeneralComplexNumberDecimal Div(GeneralComplexNumberDecimal v1, decimal v2) => v1 / v2;
     public GeneralComplexNumberDecimal Sqrt(decimal v) => v.Sqrti();
+    public decimal SmallestViableFraction(GeneralComplexNumberDecimal[] v)
+    {
+        var candidates = v.SelectMany<GeneralComplexNumberDecimal, decimal>(x => [x.Real.Abs() % 1M, x.Imaginary.Abs() % 1M]).Where(x => x != 0M);
+        if (candidates.Any() && candidates.All(v => v >= 0.01M && decimal.IsInteger(1M / v)))
+            return candidates.Min();
+        return 0M;
+    }
     public GeneralMatrix<GeneralComplexNumberDecimal> CopyAs(GeneralMatrix<decimal> m) => new(m.Columns, [.. m.Values.Select(x => (GeneralComplexNumberDecimal)x)]);
     public GeneralMatrix<GeneralComplexNumberDecimal> Sub(GeneralMatrix<decimal> m1, GeneralMatrix<GeneralComplexNumberDecimal> m2) => ((ComplexMatrixDecimal)new GeneralMatrixDecimal(m1) - new ComplexMatrixDecimal(m2)).Matrix;
     public GeneralMatrix<GeneralComplexNumberDecimal> Mul(GeneralComplexNumberDecimal v, GeneralMatrix<decimal> m) => (v * (ComplexMatrixDecimal)new GeneralMatrixDecimal(m)).Matrix;

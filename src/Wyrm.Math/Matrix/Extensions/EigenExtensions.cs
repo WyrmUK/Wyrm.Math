@@ -189,7 +189,15 @@ internal static class EigenExtensions
             var divisor = matrix.Values[row];
             if (funcs.Eqz(divisor)) continue;
 
-            return funcs.Div(matrix, divisor);
+            var result = funcs.Div(matrix, divisor);
+
+            var smallestFraction = funcs.SmallestViableFraction(result.Values);
+            if (funcs.Nez(smallestFraction))
+            {
+                result = funcs.Div(result, smallestFraction);
+            }
+
+            return result;
         }
         return matrix;
     }

@@ -38,6 +38,13 @@ internal class GeneralComplexNumberDoubleFunctions : CommonComplexDoubleFunction
 
     public GeneralComplexNumberDouble Cast(GeneralComplexNumberDouble v) => v;
     public GeneralComplexNumberDouble Abs(GeneralComplexNumberDouble v) => (GeneralComplexNumberDouble)v.Abs();
+    public GeneralComplexNumberDouble SmallestViableFraction(GeneralComplexNumberDouble[] v)
+    {
+        var candidates = v.SelectMany<GeneralComplexNumberDouble, double>(x => [x.Real.Abs() % 1D, x.Imaginary.Abs() % 1D]).Where(x => x != 0D);
+        if (candidates.Any() && candidates.All(v => v >= 0.01 && double.IsInteger(1D / v)))
+            return (GeneralComplexNumberDouble)candidates.Min();
+        return ZeroValue;
+    }
     public GeneralMatrix<GeneralComplexNumberDouble> CopyAs(GeneralMatrix<GeneralComplexNumberDouble> m) => new(m.Columns, [.. m.Values]);
     public GeneralMatrix<GeneralComplexNumberDouble> Mul(GeneralComplexNumberDouble v, GeneralMatrix<GeneralComplexNumberDouble> m) => (v * new ComplexMatrixDouble(m)).Matrix;
 }

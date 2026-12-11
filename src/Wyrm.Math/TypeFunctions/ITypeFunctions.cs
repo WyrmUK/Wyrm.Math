@@ -25,7 +25,7 @@ internal interface ITypeFunctions<T> where T : struct
     T Mul(T v1, T v2, T v3, T v4);
     T Div(T v1, T v2);
     T Mod(T v1, T v2);
-    GeneralMatrix<T> Mul(GeneralMatrix<T> m1, GeneralMatrix<T> m2);
+    GeneralMatrix <T> Mul(GeneralMatrix<T> m1, GeneralMatrix<T> m2);
 }
 
 internal interface IComplexTypeFunctions<T2> where T2 : struct
@@ -60,6 +60,7 @@ internal interface ITypeFunctions<T1, T2> : ITypeFunctions<T1>, IComplexTypeFunc
     T2 Div(T1 v1, T2 v2);
     T2 Div(T2 v1, T1 v2);
     T2 Sqrt(T1 v);
+    T1 SmallestViableFraction(T2[] v);
     GeneralMatrix<T2> CopyAs(GeneralMatrix<T1> m);
     GeneralMatrix<T2> Sub(GeneralMatrix<T1> m1, GeneralMatrix<T2> m2);
     GeneralMatrix<T2> Mul(T2 v, GeneralMatrix<T1> m);

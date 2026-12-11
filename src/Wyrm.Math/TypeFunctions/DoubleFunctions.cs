@@ -40,6 +40,13 @@ internal class DoubleFunctions : CommonComplexDoubleFunctions, ITypeFunctions<do
     public GeneralComplexNumberDouble Div(double v1, GeneralComplexNumberDouble v2) => v1 / v2;
     public GeneralComplexNumberDouble Div(GeneralComplexNumberDouble v1, double v2) => v1 / v2;
     public GeneralComplexNumberDouble Sqrt(double v) => v.Sqrti();
+    public double SmallestViableFraction(GeneralComplexNumberDouble[] v)
+    {
+        var candidates = v.SelectMany<GeneralComplexNumberDouble, double>(x => [x.Real.Abs() % 1D, x.Imaginary.Abs() % 1D]).Where(x => x != 0D);
+        if (candidates.Any() && candidates.All(v => v >= 0.01 && double.IsInteger(1D / v)))
+            return candidates.Min();
+        return 0D;
+    }
     public GeneralMatrix<GeneralComplexNumberDouble> CopyAs(GeneralMatrix<double> m) => new(m.Columns, [.. m.Values.Select(x => (GeneralComplexNumberDouble)x)]);
     public GeneralMatrix<GeneralComplexNumberDouble> Sub(GeneralMatrix<double> m1, GeneralMatrix<GeneralComplexNumberDouble> m2) => ((ComplexMatrixDouble)new GeneralMatrixDouble(m1) - new ComplexMatrixDouble(m2)).Matrix;
     public GeneralMatrix<GeneralComplexNumberDouble> Mul(GeneralComplexNumberDouble v, GeneralMatrix<double> m) => (v * (ComplexMatrixDouble)new GeneralMatrixDouble(m)).Matrix;
