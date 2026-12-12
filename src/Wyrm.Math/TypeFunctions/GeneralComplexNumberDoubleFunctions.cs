@@ -40,8 +40,8 @@ internal class GeneralComplexNumberDoubleFunctions : CommonComplexDoubleFunction
     public GeneralComplexNumberDouble Abs(GeneralComplexNumberDouble v) => (GeneralComplexNumberDouble)v.Abs();
     public GeneralComplexNumberDouble SmallestViableFraction(GeneralComplexNumberDouble[] v)
     {
-        var candidates = v.SelectMany<GeneralComplexNumberDouble, double>(x => [x.Real.Abs() % 1D, x.Imaginary.Abs() % 1D]).Where(x => x != 0D);
-        if (candidates.Any() && candidates.All(v => v >= 0.01 && double.IsInteger(1D / v)))
+        var candidates = v.SelectMany<GeneralComplexNumberDouble, double>(x => [x.Real.Abs().Round(15) % 1D, x.Imaginary.Abs().Round(15) % 1D]).Where(x => x != 0D);
+        if (candidates.Any() && candidates.All(v => v >= 0.01 && (double.IsInteger(1D / v) || double.IsInteger(2D / v))))
             return (GeneralComplexNumberDouble)candidates.Min();
         return ZeroValue;
     }

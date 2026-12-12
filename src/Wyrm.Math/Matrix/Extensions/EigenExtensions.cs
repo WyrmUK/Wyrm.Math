@@ -131,7 +131,9 @@ internal static class EigenExtensions
             if (index == valueNo) continue;
             term = funcs.Mul(term, CayleyHamiltonTerm(matrix, eigenvalues.ElementAt(index), funcs));
         }
-        return funcs.ComplexMatrix(term.FirstNonZeroColumn(funcs).HandleZeroVector(matrix, valueNo, funcs).NormaliseVector(funcs).NormaliseNegatives(funcs));
+        return funcs.ComplexMatrix(term.FirstNonZeroColumn(funcs)
+            // TODO: Ignore the following if specified.
+            .HandleZeroVector(matrix, valueNo, funcs).NormaliseVector(funcs).NormaliseNegatives(funcs));
     }
 
     private static GeneralMatrix<T2> CayleyHamiltonTerm<T1, T2>(this GeneralMatrix<T1> matrix, T2 eigenvalue, ITypeFunctions<T1, T2> funcs) where T1 : struct where T2 : struct =>
@@ -186,7 +188,7 @@ internal static class EigenExtensions
 
         for (var row = matrix.Rows - 1; row >= 0; --row)
         {
-            var divisor = matrix.Values[row];
+            var divisor = matrix.Values[row]; // TODO: Smallest value
             if (funcs.Eqz(divisor)) continue;
 
             var result = funcs.Div(matrix, divisor);

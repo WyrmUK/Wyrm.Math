@@ -40,8 +40,8 @@ internal class GeneralComplexNumberDecimalFunctions : CommonComplexDecimalFuncti
     public GeneralComplexNumberDecimal Abs(GeneralComplexNumberDecimal v) => (GeneralComplexNumberDecimal)v.Abs();
     public GeneralComplexNumberDecimal SmallestViableFraction(GeneralComplexNumberDecimal[] v)
     {
-        var candidates = v.SelectMany<GeneralComplexNumberDecimal, decimal>(x => [x.Real.Abs() % 1M, x.Imaginary.Abs() % 1M]).Where(x => x != 0M);
-        if (candidates.Any() && candidates.All(v => v >= 0.01M && decimal.IsInteger(1M / v)))
+        var candidates = v.SelectMany<GeneralComplexNumberDecimal, decimal>(x => [x.Real.Abs().Round(15) % 1M, x.Imaginary.Abs().Round(15) % 1M]).Where(x => x != 0M);
+        if (candidates.Any() && candidates.All(v => v >= 0.01M && (decimal.IsInteger(1M / v) || decimal.IsInteger(2M / v))))
             return (GeneralComplexNumberDecimal)candidates.Min();
         return ZeroValue;
     }
