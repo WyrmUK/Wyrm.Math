@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Numerics;
+using System.Text;
 using System.Text.Json.Serialization;
 using Wyrm.Math.ComplexNumbers.Base;
 
@@ -13,7 +14,9 @@ namespace Wyrm.Math.ComplexNumbers;
 public readonly struct GeneralComplexNumberDecimal :
     IParsable<GeneralComplexNumberDecimal>,
     ISpanParsable<GeneralComplexNumberDecimal>,
-    IFormattable,
+    IUtf8SpanParsable<GeneralComplexNumberDecimal>,
+    ISpanFormattable,
+    IUtf8SpanFormattable,
     IEquatable<object>,
     IEquatable<GeneralComplexNumberDecimal>,
     IComparable,
@@ -97,6 +100,19 @@ public readonly struct GeneralComplexNumberDecimal :
             ComplexNumber.Real.ToString(format, formatProvider),
             ComplexNumber.Imaginary.ToString(format, formatProvider));
 
+    /// <inheritdoc/>
+    public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+    {
+        var text = ToString(format.ToString(), provider);
+        var success = text.AsSpan().TryCopyTo(destination);
+        charsWritten = success ? text.Length : 0;
+        return success;
+    }
+
+    /// <inheritdoc/>
+    public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten, ReadOnlySpan<char> format, IFormatProvider? provider) =>
+        Encoding.UTF8.TryGetBytes(ToString(format.ToString(), provider), utf8Destination, out bytesWritten);
+
     #endregion
 
     #region Parse
@@ -151,6 +167,24 @@ public readonly struct GeneralComplexNumberDecimal :
 
         bool DecimalTryParse(ReadOnlySpan<char> source, NumberStyles numberStyles, out decimal value) =>
             decimal.TryParse(source, numberStyles, provider, out value);
+    }
+
+    /// <inheritdoc/>
+    public static GeneralComplexNumberDecimal Parse(ReadOnlySpan<byte> utf8Text, IFormatProvider? provider)
+    {
+        if (TryParse(utf8Text, provider, out var value)) return value;
+        throw new FormatException();
+    }
+
+    /// <inheritdoc/>
+    public static bool TryParse(ReadOnlySpan<byte> utf8Text, IFormatProvider? provider, [MaybeNullWhen(false)] out GeneralComplexNumberDecimal result)
+    {
+        Span<char> buffer = utf8Text.Length <= 256 ? stackalloc char[utf8Text.Length] : new char[utf8Text.Length];
+        var status = System.Text.Unicode.Utf8.ToUtf16(utf8Text, buffer, out _, out var written, replaceInvalidSequences: false);
+        if (status == System.Buffers.OperationStatus.Done) return TryParse(buffer[..written], provider, out result);
+
+        result = default;
+        return false;
     }
 
     #endregion
