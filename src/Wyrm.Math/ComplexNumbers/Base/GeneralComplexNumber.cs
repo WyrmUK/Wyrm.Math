@@ -76,14 +76,14 @@ internal readonly struct GeneralComplexNumber<T>(T real, T imaginary) where T : 
             {
                 if (!tryParseFunc(source[..end], numberStyles, out real)) return false;
                 var start = source[end..].IndexOfAnyExcept(paddingSpace, plusChar) + end;
-                if (source[start - 1] != plusChar && source[start] != minusChar) return false;
-                source = start < end ? source[end..] : source[start..];
+                if (start < end || (source[start - 1] != plusChar && source[start] != minusChar)) return false;
+                source = source[start..];
             }
         }
         T imaginary = default;
         if (source[^1] == ImaginaryIdentifier)
         {
-            if (source[^2] == paddingSpace || !tryParseFunc(source[..^1], numberStyles, out imaginary)) return false;
+            if (source.Length < 2 || source[^2] == paddingSpace || !tryParseFunc(source[..^1], numberStyles, out imaginary)) return false;
         }
         else
         {
